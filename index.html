@@ -1064,6 +1064,61 @@
         transform: none;
       }
     }
+
+    /* ===== GAME CAT 予告ティザー（テキストのみ・5秒） ===== */
+    #teaser {
+      position: fixed; inset: 0; z-index: 3000;
+      display: none; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at 50% 45%, rgba(10, 52, 56, 0.96) 0%, rgba(4, 14, 26, 0.985) 70%);
+      opacity: 0; transition: opacity 0.35s ease;
+    }
+    #teaser.show { display: flex; opacity: 1; }
+    #teaser.hide { opacity: 0; pointer-events: none; }
+    .teaser-words { display: grid; place-items: center; padding: 0 16px; text-align: center; }
+    .teaser-word {
+      grid-area: 1 / 1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800; color: #ffffff; line-height: 1.05; white-space: nowrap;
+      text-shadow: 0 0 22px rgba(52, 211, 153, 0.55), 0 0 60px rgba(52, 211, 153, 0.28);
+      opacity: 0;
+    }
+    .teaser-gc { font-size: clamp(2.6rem, 12vw, 6.4rem); letter-spacing: 0.02em; }
+    .teaser-soon { font-size: clamp(2.2rem, 10vw, 5rem); letter-spacing: 0.3em; padding-left: 0.3em; }
+    #teaser.play .teaser-gc { animation: teaserGC 5s ease both; }
+    #teaser.play .teaser-soon { animation: teaserSoon 5s ease both, teaserGlow 1.8s ease-in-out 3.6s infinite; }
+    @keyframes teaserGC {
+      0%   { opacity: 0; transform: scale(0.86); filter: blur(12px); }
+      12%  { opacity: 1; transform: scale(1); filter: blur(0); }
+      46%  { opacity: 1; transform: scale(1.04); filter: blur(0); }
+      58%  { opacity: 0; transform: scale(1.16); filter: blur(10px); }
+      100% { opacity: 0; transform: scale(1.16); filter: blur(10px); }
+    }
+    @keyframes teaserSoon {
+      0%, 54% { opacity: 0; letter-spacing: 0.9em; filter: blur(8px); }
+      72%     { opacity: 1; letter-spacing: 0.3em; filter: blur(0); }
+      100%    { opacity: 1; letter-spacing: 0.3em; filter: blur(0); }
+    }
+    @keyframes teaserGlow {
+      0%, 100% { text-shadow: 0 0 22px rgba(52, 211, 153, 0.55), 0 0 60px rgba(52, 211, 153, 0.28); }
+      50%      { text-shadow: 0 0 32px rgba(52, 211, 153, 0.85), 0 0 90px rgba(52, 211, 153, 0.45); }
+    }
+    .teaser-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: linear-gradient(90deg, #059669, #34d399); }
+    #teaser.play .teaser-bar { animation: teaserBar 5s linear forwards; }
+    @keyframes teaserBar { to { width: 100%; } }
+    .teaser-close {
+      position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff; font-size: 1.5rem; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-family: inherit;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .teaser-close:hover, .teaser-close:focus-visible { background: rgba(52, 211, 153, 0.25); border-color: var(--emerald-green); outline: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .teaser-words { grid-auto-flow: row; gap: 14px; }
+      .teaser-word { grid-area: auto; opacity: 1 !important; animation: none !important; }
+      .teaser-bar { display: none; }
+    }
   </style>
   <!-- Microsoft Clarity（アクセス解析）：同意が得られるまでは analytics_storage を denied にしておく -->
   <script type="text/javascript">
@@ -1085,6 +1140,16 @@
   </script>
 </head>
 <body>
+
+  <!-- GAME CAT 予告ティザー（テキストのみ・5秒。×で閉じる） -->
+  <div id="teaser" role="dialog" aria-modal="true" aria-label="GAME CAT">
+    <button type="button" class="teaser-close" id="teaser-close" aria-label="Close">&times;</button>
+    <div class="teaser-words">
+      <div class="teaser-word teaser-gc notranslate" translate="no">GAME CAT</div>
+      <div class="teaser-word teaser-soon notranslate" translate="no">SOON</div>
+    </div>
+    <div class="teaser-bar"></div>
+  </div>
 
   <div id="particles-js"></div>
 
@@ -1115,8 +1180,8 @@
         <li><a href="#home" data-i18n="nav_home">HOME</a></li>
         <li><a href="#dex" data-i18n="nav_dex">DEX</a></li>
         <li><a href="#tokenomics" data-i18n="nav_tokenomics">TOKENOMICS</a></li>
-        <li><a href="#nft" data-i18n="nav_nft">NFT</a></li>
         <li><a href="#game" data-i18n="nav_game">GAME</a></li>
+        <li><a href="#nft" data-i18n="nav_nft">NFT</a></li>
         <li><a href="#team" data-i18n="nav_team">TEAM</a></li>
         <li><a href="#donations" data-i18n="nav_donations">DONATIONS</a></li>
         <li><a href="#thanks" data-i18n="nav_thanks">THANKS</a></li>
@@ -1169,7 +1234,7 @@
         <!-- Swap -->
         <div id="dex-swap" class="tab-content active">
           <p style="color: var(--text-sub); margin-bottom: 8px;" data-i18n="dex_swap_desc">
-            $GANJA is available for decentralized trading on BlazeSwap and SparkDEX.
+            $GANJA is available for decentralized trading on BlazeSwap, SparkDEX and SpaceSwap.
           </p>
 
           <div class="copy-box" onclick="copyContract('0x9aa42de5ec6f3b3bbf252bf8ac81acb338d888b7', 'copyBtn')">
@@ -1181,6 +1246,7 @@
 
           <a href="https://app.blazeswap.xyz/swap/" target="_blank" class="btn-mint-style"><i class="fa-solid fa-arrow-up-right-from-square"></i> BlazeSwap</a>
           <a href="https://sparkdex.ai/swap" target="_blank" class="btn-mint-style"><i class="fa-solid fa-arrow-up-right-from-square"></i> SparkDEX</a>
+          <a href="https://spaceswap.trade/#trade?chain=14&amp;sell=0x1D80c49BbBCd1C0911346656B529DF9E5c2F783d&amp;buy=0x9aA42de5eC6f3B3BbF252bf8ac81ACB338D888b7" target="_blank" rel="noopener noreferrer" class="btn-mint-style"><i class="fa-solid fa-arrow-up-right-from-square"></i> SpaceSwap</a>
 
           <div class="dex-chart-container">
             <iframe id="geckoterminal-embed" title="GeckoTerminal Embed" src="https://www.geckoterminal.com/flare/pools/0xe0b9dac33219a84be0b40510198a3e599be383eb?embed=1&info=0&swaps=1" allow="clipboard-write" allowfullscreen></iframe>
@@ -1211,6 +1277,16 @@
               <li data-i18n="spark_step3">Enter desired ratio and execute Deposit!</li>
             </ul>
             <a href="https://sparkdex.ai/pools" target="_blank" class="btn-mint-style" style="margin-top: 8px;" data-i18n="go_sparkdex_pool">Go to SparkDEX Pool</a>
+          </div>
+
+          <div class="info-card" style="margin-top: 15px;">
+            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-book"></i> SpaceSwap Guide</h4>
+            <ul class="step-list">
+              <li data-i18n="space_step1">Connect your wallet.</li>
+              <li data-i18n="space_step2">Enter the amount you want to deposit.</li>
+              <li data-i18n="space_step3">Click "Add Liquidity"!</li>
+            </ul>
+            <a href="https://spaceswap.trade/#liquidity?chain=14&amp;sell=0x1D80c49BbBCd1C0911346656B529DF9E5c2F783d&amp;buy=0x9aA42de5eC6f3B3BbF252bf8ac81ACB338D888b7" target="_blank" rel="noopener noreferrer" class="btn-mint-style" style="margin-top: 8px;" data-i18n="go_spaceswap_pool">Go to SpaceSwap Pool</a>
           </div>
         </div>
       </div>
@@ -1348,14 +1424,128 @@
           </p>
 
           <h4 style="color: #f472b6; margin: 10px 0 6px; font-weight: 800;" data-i18n="disc_sec3_h">3. Legal Compliance</h4>
-          <p data-i18n="disc_sec3_p">
+          <p style="margin-bottom: 12px;" data-i18n="disc_sec3_p">
             The management team continuously maintains compliance and monitoring systems in accordance with Japanese and international laws and regulations.
+          </p>
+
+          <h4 style="color: #f472b6; margin: 10px 0 6px; font-weight: 800;" data-i18n="disc_sec4_h">4. Access Analytics</h4>
+          <p data-i18n="disc_sec4_p">
+            This site uses Microsoft Clarity for access analytics. You can choose whether to allow cookies at any time from "Cookie settings" in the footer.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- 4. NFT -->
+    <!-- 4. GAME -->
+    <section id="game">
+      <div class="sec-title"><i class="fa-solid fa-gamepad"></i> GAME</div>
+      <div class="hub-card">
+        <div class="tab-container">
+          <button class="tab-btn active" onclick="switchTab('game', 'lotto')"><i class="fa-solid fa-ticket"></i> Lotto</button>
+          <button class="tab-btn" onclick="switchTab('game', 'gcr')"><i class="fa-solid fa-gamepad"></i> GCR</button>
+          <button class="tab-btn" onclick="switchTab('game', 'giveaway')"><i class="fa-solid fa-gift"></i> Giveaway</button>
+        </div>
+
+        <!-- Lotto -->
+        <div id="game-lotto" class="tab-content active">
+          <p style="color: var(--text-sub); margin-bottom: 14px;" data-i18n="lotto_desc">Try your luck for free every day! Daily Lotto Arena.</p>
+
+          <div class="lotto-iframe-container">
+            <iframe src="https://ganjaflare-lotto.vercel.app/" title="GanjaFlare Daily Lotto"></iframe>
+          </div>
+
+          <div class="info-card">
+            <div style="color: #f472b6; font-weight: 800; font-size: 0.95rem; margin-bottom: 12px;" data-i18n="lotto_reset">
+              <i class="fa-solid fa-clock"></i> Resets daily at 12:00 UTC (21:00 JST)!
+            </div>
+
+            <div class="rarity-grid">
+              <div class="rarity-card"><div class="name">Mythic 👑</div><div class="rate">0.5%</div><div class="reward">2,000 $GANJA</div></div>
+              <div class="rarity-card"><div class="name">Legendary 💎</div><div class="rate">3.0%</div><div class="reward">500 $GANJA</div></div>
+              <div class="rarity-card"><div class="name">Epic 🪨</div><div class="rate">10.0%</div><div class="reward">100 $GANJA</div></div>
+              <div class="rarity-card"><div class="name">Rare 🔨</div><div class="rate">20.0%</div><div class="reward">30 $GANJA</div></div>
+              <div class="rarity-card"><div class="name">Common 🥦</div><div class="rate">35.0%</div><div class="reward">10 $GANJA</div></div>
+              <div class="rarity-card"><div class="name">No Luck 🍃</div><div class="rate">31.5%</div><div class="reward">Better luck!</div></div>
+            </div>
+
+            <p style="font-size: 0.82rem; color: var(--emerald-green); margin-top: 12px; font-weight: 700;" data-i18n="lotto_safety">
+              <i class="fa-solid fa-shield-halved"></i> Only requires Google Sign-in and manual wallet address entry. Completely safe to use!
+            </p>
+          </div>
+        </div>
+
+        <!-- GCR -->
+        <div id="game-gcr" class="tab-content">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+            <p style="color: var(--text-sub);" data-i18n="gcr_subtitle">Official runner action game "GanjaCatRun"!</p>
+            <a href="https://ganjaflare.github.io/GanjaCatRun-Web/" target="_blank" class="btn-mint-style" style="margin:0; padding: 8px 16px; font-size: 0.82rem;">
+              <i class="fa-solid fa-expand"></i> <span data-i18n="gcr_fullscreen">Play Fullscreen</span>
+            </a>
+          </div>
+
+          <div class="gcr-game-frame">
+            <iframe src="https://ganjaflare.github.io/GanjaCatRun-Web/" title="GanjaCatRun Game"></iframe>
+          </div>
+
+          <div class="info-card">
+            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-trophy"></i> <span data-i18n="gcr_rules_title">Rewards & BURN Rules</span></h4>
+            <ul class="step-list">
+              <li data-i18n="gcr_prize_rule"><strong>Prizes 🎁</strong>: Bi-weekly reward of 500 $GANJA each to the highest scorer and the most active player!</li>
+              <li data-i18n="gcr_burn_rule"><strong>Regular BURN 🔥</strong>: Bi-weekly burn of $GANJA equivalent to total cumulative points earned by all players!</li>
+            </ul>
+          </div>
+
+          <div class="info-card">
+            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-gamepad"></i> <span data-i18n="gcr_controls_title">Controls & Key Bindings</span></h4>
+            <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 10px;" data-i18n="gcr_controls_desc">
+              Enter your X account handle or connect your wallet on screen to select mode. Control via on-screen A button or keyboard.
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 0.82rem;">
+              <div style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px;">
+                <strong style="color: #f472b6;" data-i18n="ctrl_jump">Jump / Restart</strong><br> Space / Up Arrow (or A Button)
+              </div>
+              <div style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px;">
+                <strong style="color: #f472b6;" data-i18n="ctrl_pause">Pause / Resume</strong><br> Enter Key
+              </div>
+              <div style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px;">
+                <strong style="color: #f472b6;" data-i18n="ctrl_lb">Leaderboard Display</strong><br> M / Backspace Key
+              </div>
+              <div style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px;">
+                <strong style="color: #f472b6;" data-i18n="ctrl_page">Ranking Page Switch</strong><br> Left / Right Arrow Keys
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Giveaway -->
+        <div id="game-giveaway" class="tab-content">
+          <div class="tron-title">GIVEAWAY</div>
+          <p style="color: var(--text-sub); margin-bottom: 14px;" data-i18n="ga_desc">Giving back to the community! Bi-weekly Giveaway events.</p>
+
+          <div class="info-card">
+            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-clipboard-check"></i> <span data-i18n="ga_how_title">How to Participate</span></h4>
+            <ul class="step-list">
+              <li><strong data-i18n="ga_step1_lbl">Step 1</strong>: <span data-i18n="ga_step1_txt">Follow</span> <a href="https://x.com/GanjaFlare" target="_blank" style="color: var(--emerald-green);">@GanjaFlare</a></li>
+              <li data-i18n="ga_step2_txt"><strong>Step 2</strong>: Post on X including <code>@GanjaFlare</code> with your passionate thoughts or favorite aspects of GanjaFlare / $GANJA! 🌿🔥</li>
+            </ul>
+
+            <a href="https://x.com/intent/tweet?text=@GanjaFlare%20" target="_blank" class="btn-mint-style x-btn" style="margin-top: 12px; width: 100%;">
+              <i class="fa-brands fa-x-twitter"></i> JOIN NOW
+            </a>
+          </div>
+
+          <div class="info-card">
+            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-circle-info"></i> <span data-i18n="ga_rules_title">Rules & Winner Announcement</span></h4>
+            <ul class="step-list">
+              <li data-i18n="ga_rule1">One winner selected approximately every 2 weeks to receive prizes or NFTs!</li>
+              <li data-i18n="ga_rule2">Winners will be contacted directly via Direct Message on X.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. NFT -->
     <section id="nft">
       <div class="sec-title"><i class="fa-solid fa-gem"></i> NFT</div>
       <div class="hub-card">
@@ -1420,7 +1610,7 @@
                 GanjaFlare NFT v2
               </h4>
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 0.88rem; margin-bottom: 15px;">
-                <div><strong data-i18n="nft_v2_coll_name">Collection Name :</strong> <span data-i18n="nft_v2_coll_val">Dokuneko Picture Scroll</span></div>
+                <div><strong data-i18n="nft_v2_coll_name">Collection Name :</strong> <span data-i18n="nft_v2_coll_val">Doku Neko Emaki</span></div>
                 <div><strong data-i18n="nft_v2_supply">Total Supply :</strong> 420</div>
                 <div><strong data-i18n="nft_v2_symbol">Symbol :</strong> DNE</div>
                 <div><strong data-i18n="nft_v2_network">Network :</strong> Flare Mainnet</div>
@@ -1526,124 +1716,6 @@
                 <i class="fa-brands fa-discord"></i> <span data-i18n="join_gully_discord">Join Gully Discord</span>
               </a>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. GAME -->
-    <section id="game">
-      <div class="sec-title"><i class="fa-solid fa-gamepad"></i> GAME</div>
-      <div class="hub-card">
-        <div class="tab-container">
-          <button class="tab-btn active" onclick="switchTab('game', 'lotto')"><i class="fa-solid fa-ticket"></i> Lotto</button>
-          <button class="tab-btn" onclick="switchTab('game', 'gcr')"><i class="fa-solid fa-gamepad"></i> GCR</button>
-          <button class="tab-btn" onclick="switchTab('game', 'giveaway')"><i class="fa-solid fa-gift"></i> Giveaway</button>
-        </div>
-
-        <!-- Lotto -->
-        <div id="game-lotto" class="tab-content active">
-          <p style="color: var(--text-sub); margin-bottom: 14px;" data-i18n="lotto_desc">Try your luck for free every day! Daily Lotto Arena.</p>
-
-          <div class="lotto-iframe-container">
-            <iframe src="https://ganjaflare-lotto.vercel.app/" title="GanjaFlare Daily Lotto"></iframe>
-          </div>
-
-          <div class="info-card">
-            <div style="color: #f472b6; font-weight: 800; font-size: 0.95rem; margin-bottom: 12px;" data-i18n="lotto_reset">
-              <i class="fa-solid fa-clock"></i> Resets daily at 12:00 UTC (21:00 JST)!
-            </div>
-
-            <div class="rarity-grid">
-              <div class="rarity-card"><div class="name">Mythic 👑</div><div class="rate">0.5%</div><div class="reward">2,000 $GANJA</div></div>
-              <div class="rarity-card"><div class="name">Legendary 💎</div><div class="rate">3.0%</div><div class="reward">500 $GANJA</div></div>
-              <div class="rarity-card"><div class="name">Epic 🪨</div><div class="rate">10.0%</div><div class="reward">100 $GANJA</div></div>
-              <div class="rarity-card"><div class="name">Rare 🔨</div><div class="rate">20.0%</div><div class="reward">30 $GANJA</div></div>
-              <div class="rarity-card"><div class="name">Common 🥦</div><div class="rate">35.0%</div><div class="reward">10 $GANJA</div></div>
-              <div class="rarity-card"><div class="name">No Luck 🍃</div><div class="rate">31.5%</div><div class="reward">Better luck!</div></div>
-            </div>
-
-            <p style="font-size: 0.82rem; color: var(--emerald-green); margin-top: 12px; font-weight: 700;" data-i18n="lotto_safety">
-              <i class="fa-solid fa-shield-halved"></i> Only requires Google Sign-in and manual wallet address entry. Completely safe to use!
-            </p>
-          </div>
-        </div>
-
-        <!-- GCR -->
-        <div id="game-gcr" class="tab-content">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
-            <p style="color: var(--text-sub);" data-i18n="gcr_subtitle">Official runner action game "GanjaCatRun"!</p>
-            <a href="https://ganjaflare.github.io/GanjaCatRun-Web/" target="_blank" class="btn-mint-style" style="margin:0; padding: 8px 16px; font-size: 0.82rem;">
-              <i class="fa-solid fa-expand"></i> <span data-i18n="gcr_fullscreen">Play Fullscreen</span>
-            </a>
-          </div>
-
-          <div class="gcr-game-frame">
-            <iframe src="https://ganjaflare.github.io/GanjaCatRun-Web/" title="GanjaCatRun Game"></iframe>
-          </div>
-
-          <div style="margin: 15px 0; padding: 12px 16px; background: rgba(159, 18, 57, 0.25); border: 1px solid rgba(244, 63, 94, 0.35); border-radius: 14px; text-align: center;">
-            <p style="font-size: 0.82rem; color: #fecdd3; margin-bottom: 8px; font-weight: 700;" data-i18n="gcr_error_notice">
-              <i class="fa-solid fa-triangle-exclamation"></i> Click here if you experience frequent errors in the game screen
-            </p>
-            <a href="https://script.google.com/macros/s/AKfycbynwDqLFmF0lG4Ree0WWVEdm3Twl98SYd7Mtdi8fI7iMun3G9zAzoXA5Ohwy-t2RhJU/exec" target="_blank" class="btn-mint-style" style="background: linear-gradient(135deg, #9f1239 0%, #be123c 100%); margin: 0; font-size: 0.82rem; width: 100%; max-width: 380px; box-shadow: 0 0 12px rgba(190, 18, 60, 0.25); border: 1px solid rgba(251, 113, 133, 0.3);">
-              <i class="fa-solid fa-life-ring"></i> <span data-i18n="gcr_gas_btn">Play Stable Version (GAS Backup)</span> <i class="fa-solid fa-arrow-up-right-from-square"></i>
-            </a>
-          </div>
-
-          <div class="info-card">
-            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-trophy"></i> <span data-i18n="gcr_rules_title">Rewards & BURN Rules</span></h4>
-            <ul class="step-list">
-              <li data-i18n="gcr_prize_rule"><strong>Prizes 🎁</strong>: Bi-weekly reward of 500 $GANJA each to the highest scorer and the most active player!</li>
-              <li data-i18n="gcr_burn_rule"><strong>Regular BURN 🔥</strong>: Bi-weekly burn of $GANJA equivalent to total cumulative points earned by all players!</li>
-            </ul>
-          </div>
-
-          <div class="info-card">
-            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-gamepad"></i> <span data-i18n="gcr_controls_title">Controls & Key Bindings</span></h4>
-            <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 10px;" data-i18n="gcr_controls_desc">
-              Enter your X account handle on screen to select mode. Control via on-screen A button or keyboard.
-            </p>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 0.82rem;">
-              <div style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px;">
-                <strong style="color: #f472b6;" data-i18n="ctrl_jump">Jump / Restart</strong><br> Space / Up Arrow (or A Button)
-              </div>
-              <div style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px;">
-                <strong style="color: #f472b6;" data-i18n="ctrl_pause">Pause / Resume</strong><br> Enter Key
-              </div>
-              <div style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px;">
-                <strong style="color: #f472b6;" data-i18n="ctrl_lb">Leaderboard Display</strong><br> M / Backspace Key
-              </div>
-              <div style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px;">
-                <strong style="color: #f472b6;" data-i18n="ctrl_page">Ranking Page Switch</strong><br> Left / Right Arrow Keys
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Giveaway -->
-        <div id="game-giveaway" class="tab-content">
-          <div class="tron-title">GIVEAWAY</div>
-          <p style="color: var(--text-sub); margin-bottom: 14px;" data-i18n="ga_desc">Giving back to the community! Bi-weekly Giveaway events.</p>
-
-          <div class="info-card">
-            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-clipboard-check"></i> <span data-i18n="ga_how_title">How to Participate</span></h4>
-            <ul class="step-list">
-              <li><strong data-i18n="ga_step1_lbl">Step 1</strong>: <span data-i18n="ga_step1_txt">Follow</span> <a href="https://x.com/GanjaFlare" target="_blank" style="color: var(--emerald-green);">@GanjaFlare</a></li>
-              <li data-i18n="ga_step2_txt"><strong>Step 2</strong>: Post on X including <code>@GanjaFlare</code> with your passionate thoughts or favorite aspects of GanjaFlare / $GANJA! 🌿🔥</li>
-            </ul>
-
-            <a href="https://x.com/intent/tweet?text=@GanjaFlare%20" target="_blank" class="btn-mint-style x-btn" style="margin-top: 12px; width: 100%;">
-              <i class="fa-brands fa-x-twitter"></i> JOIN NOW
-            </a>
-          </div>
-
-          <div class="info-card">
-            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-circle-info"></i> <span data-i18n="ga_rules_title">Rules & Winner Announcement</span></h4>
-            <ul class="step-list">
-              <li data-i18n="ga_rule1">One winner selected approximately every 2 weeks to receive prizes or NFTs!</li>
-              <li data-i18n="ga_rule2">Winners will be contacted directly via Direct Message on X.</li>
-            </ul>
           </div>
         </div>
       </div>
@@ -1792,6 +1864,10 @@
             <img src="images/%24Smarty.webp" alt="" width="56" height="56" loading="lazy">
             <span>$Smarty</span>
           </a>
+          <a class="thanks-card" href="https://spaceswap.trade/" target="_blank" rel="noopener noreferrer">
+            <img src="images/SpaceSwap.webp" alt="" width="56" height="56" loading="lazy">
+            <span>SpaceSwap</span>
+          </a>
           <a class="thanks-card" href="https://sparkdex.ai/" target="_blank" rel="noopener noreferrer">
             <img src="images/SparkDEX.webp" alt="" width="56" height="56" loading="lazy">
             <span>SparkDEX</span>
@@ -1848,7 +1924,7 @@
         nft_v2_soldout_txt: "Sold out in just 30 minutes!",
         nft_v2_soldout_link: "(See the post from that day)",
         nft_v2_market_label: "Trade on",
-        nft_v2_coll_name: "Collection Name :", nft_v2_coll_val: "Dokuneko Picture Scroll",
+        nft_v2_coll_name: "Collection Name :", nft_v2_coll_val: "Doku Neko Emaki",
         nft_v2_supply: "Total Supply :", nft_v2_symbol: "Symbol :", nft_v2_network: "Network :",
         nft_v2_airdrop_rule: "Receive 1 DNE Airdrop per 1 GanjaFlare NFT v1 held",
         nft_v2_airdrop_date: "🎁 Airdrop: September 3, 12:00 UTC",
@@ -1867,13 +1943,11 @@
         lotto_safety: "<i class=\"fa-solid fa-shield-halved\"></i> Only requires Google Sign-in and manual wallet address entry. Completely safe to use!",
         gcr_subtitle: "Official runner action game \"GanjaCatRun\"!",
         gcr_fullscreen: "Play Fullscreen",
-        gcr_error_notice: "<i class=\"fa-solid fa-triangle-exclamation\"></i> Click here if you experience frequent errors in the game screen",
-        gcr_gas_btn: "Play Stable Version (GAS Backup)",
         gcr_rules_title: "Rewards & BURN Rules",
         gcr_prize_rule: "<strong>Prizes 🎁</strong>: Bi-weekly reward of 500 $GANJA each to the highest scorer and the most active player!",
         gcr_burn_rule: "<strong>Regular BURN 🔥</strong>: Bi-weekly burn of $GANJA equivalent to total cumulative points earned by all players!",
         gcr_controls_title: "Controls & Key Bindings",
-        gcr_controls_desc: "Enter your X account handle on screen to select mode. Control via on-screen A button or keyboard.",
+        gcr_controls_desc: "Enter your X account handle or connect your wallet on screen to select mode. Control via on-screen A button or keyboard.",
         ctrl_jump: "Jump / Restart", ctrl_pause: "Pause / Resume", ctrl_lb: "Leaderboard Display", ctrl_page: "Ranking Page Switch",
         ga_desc: "Giving back to the community! Bi-weekly Giveaway events.",
         ga_how_title: "How to Participate",
@@ -1882,7 +1956,7 @@
         ga_rules_title: "Rules & Winner Announcement",
         ga_rule1: "One winner selected approximately every 2 weeks to receive prizes or NFTs!",
         ga_rule2: "Winners will be contacted directly via Direct Message on X.",
-        dex_swap_desc: "$GANJA is available for decentralized trading on BlazeSwap and SparkDEX.",
+        dex_swap_desc: "$GANJA is available for decentralized trading on BlazeSwap, SparkDEX and SpaceSwap.",
         dex_pool_desc: "Provide liquidity ($GANJA / $WFLR) to DEXs to earn trading fee rewards.",
         blaze_step1: "Connect wallet on the BlazeSwap \"Pool\" page.",
         blaze_step2: "Select pair ($GANJA / $WFLR) under \"Add Liquidity\".",
@@ -1892,6 +1966,10 @@
         spark_step2: "Select $GANJA token pool.",
         spark_step3: "Enter desired ratio and execute Deposit!",
         go_sparkdex_pool: "Go to SparkDEX Pool",
+        space_step1: "Connect your wallet.",
+        space_step2: "Enter the amount you want to deposit.",
+        space_step3: "Click \"Add Liquidity\"!",
+        go_spaceswap_pool: "Go to SpaceSwap Pool",
         tok_chain_lbl: "Chain & Symbol", tok_supply_lbl: "Fixed Total Supply",
         tok_contract_lbl: "$GANJA Contract Address", tok_explorer_btn: "View Token on Flare Explorer",
         tok_burn_title: "Permanent Monthly BURN",
@@ -1930,6 +2008,8 @@
         disc_sec2_p: "All names, symbols, and graphics associated with this token are purely cultural expressions for Web3 entertainment and have no connection to illegal substances or activities.",
         disc_sec3_h: "3. Legal Compliance",
         disc_sec3_p: "The management team continuously maintains compliance and monitoring systems in accordance with Japanese and international laws and regulations.",
+        disc_sec4_h: "4. Access Analytics",
+        disc_sec4_p: "This site uses Microsoft Clarity for access analytics. You can choose whether to allow cookies at any time from \"Cookie settings\" in the footer.",
         donate_title: "Operations Donation",
         donate_desc: "GanjaFlare is a non-profit community project. Server and infrastructure fees are currently funded personally by CEO Nikuningyou. If you wish to support ongoing infrastructure operations, voluntary donations in crypto assets (FLR / WFLR, etc.) are deeply appreciated.",
         donate_notice: "⚠️ <strong>Notice</strong>: Donations are strictly voluntary support for infrastructure and do not convey any token distributions, rights, or financial returns.",
@@ -1968,13 +2048,11 @@
         lotto_safety: "<i class=\"fa-solid fa-shield-halved\"></i> Googleサインイン＆ウォレットアドレスの手動入力のみ。安全にご利用いただけます！",
         gcr_subtitle: "公式ランアクションゲーム「GanjaCatRun」！",
         gcr_fullscreen: "全画面でゲームをプレイ",
-        gcr_error_notice: "<i class=\"fa-solid fa-triangle-exclamation\"></i> ゲーム画面でエラーが頻発する場合はこちら",
-        gcr_gas_btn: "安定版（GAS避難所）でプレイする",
         gcr_rules_title: "報酬＆BURNルール",
         gcr_prize_rule: "<strong>賞金🎁</strong>: 隔週、最高得点獲得者＆最高プレイ数の人にそれぞれ 500 $GANJA をプレゼント！",
         gcr_burn_rule: "<strong>定期BURN🔥</strong>: 隔週、全プレイヤーが獲得した累計ポイントと同額の $GANJA をBURN（焼却）します！",
         gcr_controls_title: "操作方法 & キーボード割り当て",
-        gcr_controls_desc: "画面上でXアカウント名を入力してモードを選択。画面上のAボタンまたはキーボードで操作できます。",
+        gcr_controls_desc: "画面上でXアカウント名を入力もしくはウォレット接続をしてモードを選択。画面上のAボタンまたはキーボードで操作できます。",
         ctrl_jump: "ジャンプ / 再スタート", ctrl_pause: "ポーズ（一時停止/再開）", ctrl_lb: "リーダーボード表示", ctrl_page: "ランキング ページ切り替え",
         ga_desc: "コミュニティ還元！隔週Giveawayイベント。",
         ga_how_title: "参加手順",
@@ -1983,7 +2061,7 @@
         ga_rules_title: "ルール & 当選連絡",
         ga_rule1: "約2週間に1度、勝者（1名）を決定し賞金やNFTをプレゼント！",
         ga_rule2: "勝者にはXのDM（ダイレクトメッセージ）にて直接ご連絡します。",
-        dex_swap_desc: "$GANJAはBlazeSwap および SparkDEX にて分散型トレードが可能です。",
+        dex_swap_desc: "$GANJAはBlazeSwap、SparkDEX、SpaceSwap にて分散型トレードが可能です。",
         dex_pool_desc: "DEXへ流動性（$GANJA / $WFLR など）を提供することで、取引手数料報酬を獲得できます。",
         blaze_step1: "BlazeSwapの「Pool」ページでウォレットを接続します。",
         blaze_step2: "「Add Liquidity」でペア（$GANJA / $WFLR 等）を指定します。",
@@ -1993,6 +2071,10 @@
         spark_step2: "$GANJA トークンのプールを選択します。",
         spark_step3: "希望の割合でDeposit（預け入れ）を実行すれば完了！",
         go_sparkdex_pool: "SparkDEX Poolへ",
+        space_step1: "ウォレットを接続します。",
+        space_step2: "預けたい枚数を入力します。",
+        space_step3: "「Add Liquidity」を押します！",
+        go_spaceswap_pool: "SpaceSwap Poolへ",
         tok_chain_lbl: "チェーン & シンボル", tok_supply_lbl: "固定総供給枚数",
         tok_contract_lbl: "$GANJA コントラクトアドレス", tok_explorer_btn: "Flare Explorer でトークン情報を確認",
         tok_burn_title: "毎月恒久 BURN（定期焼却）",
@@ -2031,6 +2113,8 @@
         disc_sec2_p: "本トークンの名称、シンボル、グラフィック、および関連するすべてのクリエイティブ表現は、純粋なWeb3エンターテインメント・文化的表現です。あらゆる違法物質、反社会的行為、ならびに実在する反社会的組織や違法アクティビティとは一切関係がありません。",
         disc_sec3_h: "3. コンプライアンスと監視体制（Legal Compliance）",
         disc_sec3_p: "日本の関連法令（資金決済法および金融商品取引法等）ならびに対象地域の法規制を遵守するため、運営チームは常時モニタリング体制を強化・維持しています。Web3の健全なエコシステム構築に向け、ユーザーの皆様のご理解とご協力をお願い申し上げます。",
+        disc_sec4_h: "4. アクセス解析（Access Analytics）",
+        disc_sec4_p: "当サイトではアクセス解析のためにMicrosoft Clarityを使用しています。Cookieの許可は、フッターの「Cookie設定」からいつでも選び直せます。",
         donate_title: "運営寄付のお願い",
         donate_desc: "GanjaFlare は非営利のコミュニティ主導プロジェクトです。BOTのサーバー維持費やインフラ運用コストは、現在すべてCEO肉人形の自己資金によって賄われております。<br>もし GanjaFlare の活動に共感し、持続的なインフラ維持をご支援いただける方がいらっしゃいましたら、以下のウォレットアドレスより任意の暗号資産（FLR / WFLR 等）でのご寄付をいただけますと幸いでございます。",
         donate_notice: "⚠️ <strong>重要な注意事項</strong>：本寄付は純粋な運営支援であり、いかなる対価（トークンの配布、特別な権利やサービスの提供、将来の利益分配等）も発生いたしません。ご寄付いただいた資金は、全額インフラ維持費およびBOTの運用コストのみに充当させていただきます。いかなる投資助言も行っておらず、$GANJA は投資商品ではありません。あらかじめご了承の上、ご自身の判断にてお願いいたします。",
@@ -2069,13 +2153,11 @@
         lotto_safety: "<i class=\"fa-solid fa-shield-halved\"></i> 仅需Google登录与手动输入钱包地址。完全安全可靠！",
         gcr_subtitle: "官方跑酷动作游戏“GanjaCatRun”！",
         gcr_fullscreen: "全屏游玩游戏",
-        gcr_error_notice: "<i class=\"fa-solid fa-triangle-exclamation\"></i> 若游戏画面频繁报错请点击此处",
-        gcr_gas_btn: "在稳定版（GAS备用）游玩",
         gcr_rules_title: "奖励与销毁规则",
         gcr_prize_rule: "<strong>奖金🎁</strong>: 每两周向最高分获得者与游玩次数最多者各赠送 500 $GANJA！",
         gcr_burn_rule: "<strong>定期销毁🔥</strong>: 每两周销毁与所有玩家获得的累计积分等量的 $GANJA！",
         gcr_controls_title: "操作方法与按键绑定",
-        gcr_controls_desc: "在屏幕上输入X账号名称并选择模式。可通过屏幕A按钮或键盘操作。",
+        gcr_controls_desc: "在屏幕上输入X账号名称或连接钱包并选择模式。可通过屏幕A按钮或键盘操作。",
         ctrl_jump: "跳跃 / 重新开始", ctrl_pause: "暂停 / 继续", ctrl_lb: "显示排行榜", ctrl_page: "切换排行榜页面",
         ga_desc: "回馈社区！每两周举行赠送活动。",
         ga_how_title: "参与步骤",
@@ -2084,7 +2166,7 @@
         ga_rules_title: "规则与获奖通知",
         ga_rule1: "大约每2周选出1名获胜者，赠送奖金或NFT！",
         ga_rule2: "获胜者将通过X私信（Direct Message）直接联系。",
-        dex_swap_desc: "$GANJA 可在 BlazeSwap 及 SparkDEX 进行去中心化交易。",
+        dex_swap_desc: "$GANJA 可在 BlazeSwap、SparkDEX 及 SpaceSwap 进行去中心化交易。",
         dex_pool_desc: "向 DEX 提供流动性（$GANJA / $WFLR 等）以赚取交易手续费奖励。",
         blaze_step1: "在 BlazeSwap 的“Pool”页面连接钱包。",
         blaze_step2: "在“Add Liquidity”中选择交易对（$GANJA / $WFLR 等）。",
@@ -2094,6 +2176,10 @@
         spark_step2: "选择 $GANJA 代币资金池。",
         spark_step3: "输入期望的比例并执行 Deposit 即可！",
         go_sparkdex_pool: "前往 SparkDEX Pool",
+        space_step1: "连接钱包。",
+        space_step2: "输入想要存入的数量。",
+        space_step3: "点击“Add Liquidity”！",
+        go_spaceswap_pool: "前往 SpaceSwap Pool",
         tok_chain_lbl: "区块链 & 符号", tok_supply_lbl: "固定总供应量",
         tok_contract_lbl: "$GANJA 合约地址", tok_explorer_btn: "在 Flare Explorer 查看代币信息",
         tok_burn_title: "每月永久销毁（定期销毁）",
@@ -2132,6 +2218,8 @@
         disc_sec2_p: "与本代币相关的名称、符号、图形及所有创意表达均为纯粹的Web3娱乐与文化表达，与任何违法物质、反社会行为或真实存在的违法组织无关。",
         disc_sec3_h: "3. 法律合规与监管体制（Legal Compliance）",
         disc_sec3_p: "为了遵守相关法律法规，管理团队持续加强并维护监控体制。",
+        disc_sec4_h: "4. 访问分析（Access Analytics）",
+        disc_sec4_p: "本网站使用 Microsoft Clarity 进行访问分析。您可随时通过页脚的“Cookie 设置”选择是否允许使用 Cookie。",
         donate_title: "运营捐赠请求",
         donate_desc: "GanjaFlare 是一个非营利性社区主导项目。机器人服务器维护费和基础设施运营成本目前完全由 CEO Nikuningyou 个人资金承担。如果您认同 GanjaFlare 的活动并希望支持持续的基础设施维护，非常感谢您通过以下钱包地址使用任意加密资产（FLR / WFLR 等）进行捐赠。",
         donate_notice: "⚠️ <strong>重要注意事项</strong>：本捐赠纯属运营支持，不产生任何回报（代币发放、特殊权利或服务提供、未来利润分配等）。捐赠资金将全额用于基础设施维护与机器人运营成本。不进行任何投资建议，$GANJA 并非投资商品。",
@@ -2433,6 +2521,33 @@
       var reopen = document.getElementById('consent-reopen');
       if (reopen) reopen.addEventListener('click', show);
       if (!get()) show();
+    })();
+  </script>
+  <script>
+    /* GAME CAT 予告ティザー：同じブラウザタブでは1回だけ。URLに ?teaser を付けると毎回表示（確認用） */
+    (function () {
+      var el = document.getElementById('teaser');
+      var btn = document.getElementById('teaser-close');
+      if (!el || !btn) return;
+      var force = /[?&]teaser(=|&|$)/.test(location.search);
+      var seen = false;
+      try { seen = sessionStorage.getItem('gc_teaser_seen') === '1'; } catch (e) {}
+      if (seen && !force) return;
+      try { sessionStorage.setItem('gc_teaser_seen', '1'); } catch (e) {}
+      var prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      el.classList.add('show');
+      requestAnimationFrame(function () { el.classList.add('play'); });
+      btn.focus();
+      function close() {
+        document.removeEventListener('keydown', onKey);
+        el.classList.add('hide');
+        document.body.style.overflow = prevOverflow;
+        setTimeout(function () { el.style.display = 'none'; }, 400);
+      }
+      function onKey(e) { if (e.key === 'Escape') close(); }
+      btn.addEventListener('click', close);
+      document.addEventListener('keydown', onKey);
     })();
   </script>
 </body>
