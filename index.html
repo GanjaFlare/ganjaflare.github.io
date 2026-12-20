@@ -1065,60 +1065,12 @@
       }
     }
 
-    /* ===== GAME CAT 予告ティザー（テキストのみ・5秒） ===== */
-    #teaser {
-      position: fixed; inset: 0; z-index: 3000;
-      display: none; align-items: center; justify-content: center;
-      background: radial-gradient(ellipse at 50% 45%, rgba(10, 52, 56, 0.96) 0%, rgba(4, 14, 26, 0.985) 70%);
-      opacity: 0; transition: opacity 0.35s ease;
-    }
-    #teaser.show { display: flex; opacity: 1; }
-    #teaser.hide { opacity: 0; pointer-events: none; }
-    .teaser-words { display: grid; place-items: center; padding: 0 16px; text-align: center; }
-    .teaser-word {
-      grid-area: 1 / 1;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800; color: #ffffff; line-height: 1.05; white-space: nowrap;
-      text-shadow: 0 0 22px rgba(52, 211, 153, 0.55), 0 0 60px rgba(52, 211, 153, 0.28);
-      opacity: 0;
-    }
-    .teaser-gc { font-size: clamp(2.6rem, 12vw, 6.4rem); letter-spacing: 0.02em; }
-    .teaser-soon { font-size: clamp(2.2rem, 10vw, 5rem); letter-spacing: 0.3em; padding-left: 0.3em; }
-    #teaser.play .teaser-gc { animation: teaserGC 5s ease both; }
-    #teaser.play .teaser-soon { animation: teaserSoon 5s ease both, teaserGlow 1.8s ease-in-out 3.6s infinite; }
-    @keyframes teaserGC {
-      0%   { opacity: 0; transform: scale(0.86); filter: blur(12px); }
-      12%  { opacity: 1; transform: scale(1); filter: blur(0); }
-      46%  { opacity: 1; transform: scale(1.04); filter: blur(0); }
-      58%  { opacity: 0; transform: scale(1.16); filter: blur(10px); }
-      100% { opacity: 0; transform: scale(1.16); filter: blur(10px); }
-    }
-    @keyframes teaserSoon {
-      0%, 54% { opacity: 0; letter-spacing: 0.9em; filter: blur(8px); }
-      72%     { opacity: 1; letter-spacing: 0.3em; filter: blur(0); }
-      100%    { opacity: 1; letter-spacing: 0.3em; filter: blur(0); }
-    }
-    @keyframes teaserGlow {
-      0%, 100% { text-shadow: 0 0 22px rgba(52, 211, 153, 0.55), 0 0 60px rgba(52, 211, 153, 0.28); }
-      50%      { text-shadow: 0 0 32px rgba(52, 211, 153, 0.85), 0 0 90px rgba(52, 211, 153, 0.45); }
-    }
-    .teaser-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: linear-gradient(90deg, #059669, #34d399); }
-    #teaser.play .teaser-bar { animation: teaserBar 5s linear forwards; }
-    @keyframes teaserBar { to { width: 100%; } }
-    .teaser-close {
-      position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px;
-      width: 40px; height: 40px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #ffffff; font-size: 1.5rem; line-height: 1; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; font-family: inherit;
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-    .teaser-close:hover, .teaser-close:focus-visible { background: rgba(52, 211, 153, 0.25); border-color: var(--emerald-green); outline: none; }
-    @media (prefers-reduced-motion: reduce) {
-      .teaser-words { grid-auto-flow: row; gap: 14px; }
-      .teaser-word { grid-area: auto; opacity: 1 !important; animation: none !important; }
-      .teaser-bar { display: none; }
-    }
+    .gc-note { margin-top: 14px; font-size: 0.8rem; line-height: 1.7; color: var(--text-sub); }
+    .gc-note i { color: var(--emerald-green); }
+    .gc-line { margin-top: 6px; }
+    .gc-lbl { color: var(--emerald-green); font-weight: 800; }
+    .gc-acc .accordion-btn { margin-top: 10px; }
+    .gc-acc .accordion-content > .gc-line:first-child { margin-top: 0; }
   </style>
   <!-- Microsoft Clarity（アクセス解析）：同意が得られるまでは analytics_storage を denied にしておく -->
   <script type="text/javascript">
@@ -1141,15 +1093,6 @@
 </head>
 <body>
 
-  <!-- GAME CAT 予告ティザー（テキストのみ・5秒。×で閉じる） -->
-  <div id="teaser" role="dialog" aria-modal="true" aria-label="GAME CAT">
-    <button type="button" class="teaser-close" id="teaser-close" aria-label="Close">&times;</button>
-    <div class="teaser-words">
-      <div class="teaser-word teaser-gc notranslate" translate="no">GAME CAT</div>
-      <div class="teaser-word teaser-soon notranslate" translate="no">SOON</div>
-    </div>
-    <div class="teaser-bar"></div>
-  </div>
 
   <div id="particles-js"></div>
 
@@ -1178,9 +1121,9 @@
       
       <ul class="nav-menu" id="nav-menu">
         <li><a href="#home" data-i18n="nav_home">HOME</a></li>
+        <li><a href="#game" data-i18n="nav_game">GAME</a></li>
         <li><a href="#dex" data-i18n="nav_dex">DEX</a></li>
         <li><a href="#tokenomics" data-i18n="nav_tokenomics">TOKENOMICS</a></li>
-        <li><a href="#game" data-i18n="nav_game">GAME</a></li>
         <li><a href="#nft" data-i18n="nav_nft">NFT</a></li>
         <li><a href="#team" data-i18n="nav_team">TEAM</a></li>
         <li><a href="#donations" data-i18n="nav_donations">DONATIONS</a></li>
@@ -1222,19 +1165,177 @@
       </div>
     </section>
 
-    <!-- 2. DEX -->
-    <section id="dex">
-      <div class="sec-title"><i class="fa-solid fa-right-left"></i> DEX</div>
+    <!-- 2. GAME -->
+    <section id="game">
+      <div class="sec-title"><i class="fa-solid fa-gamepad"></i> GAME</div>
       <div class="hub-card">
         <div class="tab-container">
-          <button class="tab-btn active" onclick="switchTab('dex', 'swap')"><i class="fa-solid fa-repeat"></i> SWAP</button>
+          <button class="tab-btn active" onclick="switchTab('game', 'gamecat')"><i class="fa-solid fa-gamepad"></i> GAME CAT</button>
+          <button class="tab-btn" onclick="switchTab('game', 'lotto')"><i class="fa-solid fa-ticket"></i> Lotto</button>
+          <button class="tab-btn" onclick="switchTab('game', 'giveaway')"><i class="fa-solid fa-gift"></i> Giveaway</button>
+        </div>
+
+        <!-- GAME CAT -->
+        <div id="game-gamecat" class="tab-content active">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+            <p style="color: var(--text-sub);" data-i18n="gc_subtitle">GANJA CAT goes wild in GAME CAT! The ultimate time killer!</p>
+            <a href="https://ganjaflare.github.io/Game-Cat/" target="_blank" rel="noopener noreferrer" class="btn-mint-style" style="margin:0; padding: 8px 16px; font-size: 0.82rem;">
+              <i class="fa-solid fa-expand"></i> <span data-i18n="gcr_fullscreen">Play Fullscreen</span>
+            </a>
+          </div>
+
+          <div class="gcr-game-frame" style="max-width: 460px; height: 760px; max-height: 85vh; margin: 0 auto 15px;">
+            <iframe src="https://ganjaflare.github.io/Game-Cat/" title="GAME CAT"></iframe>
+          </div>
+
+          <div class="info-card gc-acc">
+            <h4 style="color: var(--emerald-green); margin-bottom: 4px;"><i class="fa-solid fa-dice"></i> <span data-i18n="gc_games_title">Controls</span></h4>
+            <button class="accordion-btn" onclick="toggleAccordion('gcG1')">
+              <span><i class="fa-solid fa-cat"></i> GANJA CAT RUN 1</span>
+              <i class="fa-solid fa-chevron-down" id="gcG1Icon"></i>
+            </button>
+            <div id="gcG1" class="accordion-content">
+              <div class="gc-line" data-i18n="gc_g1_desc">The same game as the original GanjaCatRun. Clear it to earn pocket money too!</div>
+              <div class="gc-line"><span class="gc-lbl" data-i18n="gc_lbl_ctrl">Controls</span>:<br><span data-i18n="gc_g1_ctrl">A or B: Jump<br>Keyboard: Space or ↑ to jump</span></div>
+              <div class="gc-line"><span class="gc-lbl" data-i18n="gcr_rules_title">Rewards & BURN Rules</span></div>
+              <ul class="step-list" style="margin-top: 6px;">
+                <li data-i18n="gcr_prize_rule"><strong>Prizes 🎁</strong>: Bi-weekly reward of 500 $GANJA each to the highest scorer and the most active player!</li>
+                <li data-i18n="gcr_burn_rule"><strong>Regular BURN 🔥</strong>: Bi-weekly burn of $GANJA equivalent to total cumulative points earned by all players!</li>
+                <li data-i18n="gc_g1_allowance"><strong>Pocket Money 💰</strong>: Clear the game to receive pocket money too!</li>
+              </ul>
+            </div>
+            <button class="accordion-btn" onclick="toggleAccordion('gcG2')">
+              <span><i class="fa-solid fa-cat"></i> GANJA CAT RUN 2</span>
+              <i class="fa-solid fa-chevron-down" id="gcG2Icon"></i>
+            </button>
+            <div id="gcG2" class="accordion-content">
+              <div class="gc-line" data-i18n="gc_g2_desc">Same controls as GANJA CAT RUN 1. A boss is waiting at the goal! Your mission is to defeat the boss, POLICE DOG.</div>
+              <div class="gc-line"><span class="gc-lbl" data-i18n="gc_lbl_ctrl">Controls</span>:<br><span data-i18n="gc_g2_ctrl">A or B: Jump<br>Keyboard: Space or ↑ to jump</span></div>
+              <div class="gc-line"><span class="gc-lbl" data-i18n="gc_lbl_rank">Ranking</span>: <span data-i18n="gc_g2_rank">Number of coins collected</span></div>
+            </div>
+            <button class="accordion-btn" onclick="toggleAccordion('gcG3')">
+              <span><i class="fa-solid fa-bolt"></i> BEAM STRUGGLE</span>
+              <i class="fa-solid fa-chevron-down" id="gcG3Icon"></i>
+            </button>
+            <div id="gcG3" class="accordion-content">
+              <div class="gc-line" data-i18n="gc_g3_desc">Mash A, B, or both to charge your power, then trade energy beams and take down your opponent.</div>
+              <div class="gc-line"><span class="gc-lbl" data-i18n="gc_lbl_ctrl">Controls</span>:<br><span data-i18n="gc_g3_ctrl">Mash A, B, or both<br>Keyboard: Space or ↑</span></div>
+              <div class="gc-line"><span class="gc-lbl" data-i18n="gc_lbl_rank">Ranking</span>: <span data-i18n="gc_g3_rank">Mashing speed</span></div>
+            </div>
+            <button class="accordion-btn" onclick="toggleAccordion('gcG4')">
+              <span><i class="fa-solid fa-dog"></i> POLICE DOG</span>
+              <i class="fa-solid fa-chevron-down" id="gcG4Icon"></i>
+            </button>
+            <div id="gcG4" class="accordion-content">
+              <div class="gc-line" data-i18n="gc_g4_desc">Dodge the bullets POLICE DOG fires at you with good timing. Dodge 5 in a row and you can fire a laser back! Defeat POLICE DOG to win.</div>
+              <div class="gc-line"><span class="gc-lbl" data-i18n="gc_lbl_ctrl">Controls</span>:<br><span data-i18n="gc_g4_ctrl">A or B: Jump</span></div>
+              <div class="gc-line"><span class="gc-lbl" data-i18n="gc_lbl_rank">Ranking</span>: <span data-i18n="gc_g4_rank">Seconds survived</span></div>
+            </div>
+            <button class="accordion-btn" onclick="toggleAccordion('gcG5')">
+              <span><i class="fa-solid fa-gem"></i> MINING RUSH</span>
+              <i class="fa-solid fa-chevron-down" id="gcG5Icon"></i>
+            </button>
+            <div id="gcG5" class="accordion-content">
+              <div class="gc-line" data-i18n="gc_g5_desc">Press A with good timing to dig down. Reach 100 m first to clear the round.</div>
+              <div class="gc-line"><span class="gc-lbl" data-i18n="gc_lbl_ctrl">Controls</span>:<br><span data-i18n="gc_g5_ctrl">A: Dig<br>D-pad Up / Down: scroll the camera (check where the enemies are)<br>D-pad Left / Right: bring the camera back to you<br>Keyboard: Space = A button, ↑ / ↓ = move the camera, ← / → = reset the camera</span></div>
+              <div class="gc-line"><span class="gc-lbl" data-i18n="gc_lbl_rank">Ranking</span>: <span data-i18n="gc_g5_rank">Number of rounds reached</span></div>
+            </div>
+            <button class="accordion-btn" onclick="toggleAccordion('gcG6')">
+              <span><i class="fa-solid fa-moon"></i> TO THE MOON</span>
+              <i class="fa-solid fa-chevron-down" id="gcG6Icon"></i>
+            </button>
+            <div id="gcG6" class="accordion-content">
+              <div class="gc-line" data-i18n="gc_g6_desc">Your donations move GANJA CAT forward.</div>
+              <div class="gc-line"><span class="gc-lbl" data-i18n="gc_lbl_ctrl">Controls</span>:<br><span data-i18n="gc_g6_ctrl">D-pad: select items, adjust the donation amount<br>A: OK (confirm)<br>B: close menus and the map<br>Tap the screen to poke the world.</span></div>
+              <div class="gc-line"><span class="gc-lbl" data-i18n="gc_lbl_rank">Ranking</span>: <span data-i18n="gc_g6_rank">Size of your donation</span></div>
+            </div>
+            <p class="gc-note"><i class="fa-solid fa-circle-info"></i> <span data-i18n="gc_note">This game is designed to be played in a wallet's browser. You can also play from your phone's Safari or Chrome using the WalletConnect feature when making purchases, but minor glitches may occur.</span></p>
+          </div>
+        </div>
+
+        <!-- Lotto -->
+        <div id="game-lotto" class="tab-content">
+          <p style="color: var(--text-sub); margin-bottom: 14px;" data-i18n="lotto_desc">Try your luck for free every day! Daily Lotto Arena.</p>
+
+          <div class="lotto-iframe-container">
+            <iframe src="https://ganjaflare-lotto.vercel.app/" title="GanjaFlare Daily Lotto"></iframe>
+          </div>
+
+          <div class="info-card">
+            <div style="color: #f472b6; font-weight: 800; font-size: 0.95rem; margin-bottom: 12px;" data-i18n="lotto_reset">
+              <i class="fa-solid fa-clock"></i> Resets daily at 12:00 UTC (21:00 JST)!
+            </div>
+
+            <div class="rarity-grid">
+              <div class="rarity-card"><div class="name">Mythic 👑</div><div class="rate">0.5%</div><div class="reward">2,000 $GANJA</div></div>
+              <div class="rarity-card"><div class="name">Legendary 💎</div><div class="rate">3.0%</div><div class="reward">500 $GANJA</div></div>
+              <div class="rarity-card"><div class="name">Epic 🪨</div><div class="rate">10.0%</div><div class="reward">100 $GANJA</div></div>
+              <div class="rarity-card"><div class="name">Rare 🔨</div><div class="rate">20.0%</div><div class="reward">30 $GANJA</div></div>
+              <div class="rarity-card"><div class="name">Common 🥦</div><div class="rate">35.0%</div><div class="reward">10 $GANJA</div></div>
+              <div class="rarity-card"><div class="name">No Luck 🍃</div><div class="rate">31.5%</div><div class="reward">Better luck!</div></div>
+            </div>
+
+            <p style="font-size: 0.82rem; color: var(--emerald-green); margin-top: 12px; font-weight: 700;" data-i18n="lotto_safety">
+              <i class="fa-solid fa-shield-halved"></i> Only requires Google Sign-in and manual wallet address entry. Completely safe to use!
+            </p>
+          </div>
+        </div>
+
+        <!-- Giveaway -->
+        <div id="game-giveaway" class="tab-content">
+          <div class="tron-title">GIVEAWAY</div>
+          <p style="color: var(--text-sub); margin-bottom: 14px;" data-i18n="ga_desc">Giving back to the community! Bi-weekly Giveaway events.</p>
+
+          <div class="info-card">
+            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-clipboard-check"></i> <span data-i18n="ga_how_title">How to Participate</span></h4>
+            <ul class="step-list">
+              <li><strong data-i18n="ga_step1_lbl">Step 1</strong>: <span data-i18n="ga_step1_txt">Follow</span> <a href="https://x.com/GanjaFlare" target="_blank" style="color: var(--emerald-green);">@GanjaFlare</a></li>
+              <li data-i18n="ga_step2_txt"><strong>Step 2</strong>: Post on X including <code>@GanjaFlare</code> with your passionate thoughts or favorite aspects of GanjaFlare / $GANJA! 🌿🔥</li>
+            </ul>
+
+            <a href="https://x.com/intent/tweet?text=@GanjaFlare%20" target="_blank" class="btn-mint-style x-btn" style="margin-top: 12px; width: 100%;">
+              <i class="fa-brands fa-x-twitter"></i> JOIN NOW
+            </a>
+          </div>
+
+          <div class="info-card">
+            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-circle-info"></i> <span data-i18n="ga_rules_title">Rules & Winner Announcement</span></h4>
+            <ul class="step-list">
+              <li data-i18n="ga_rule1">One winner selected approximately every 2 weeks to receive prizes or NFTs!</li>
+              <li data-i18n="ga_rule2">Winners will be contacted directly via Direct Message on X.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BUY / DEX -->
+    <section id="dex">
+      <div class="sec-title"><i class="fa-solid fa-right-left"></i> BUY</div>
+      <div class="hub-card">
+        <div class="tab-container">
+          <button class="tab-btn active" onclick="switchTab('dex', 'buy')"><i class="fa-solid fa-cart-shopping"></i> BUY</button>
+          <button class="tab-btn" onclick="switchTab('dex', 'swap')"><i class="fa-solid fa-repeat"></i> DEX</button>
           <button class="tab-btn" onclick="switchTab('dex', 'pool')"><i class="fa-solid fa-droplet"></i> POOL</button>
         </div>
 
+        <!-- Buy (vending machine) -->
+        <div id="dex-buy" class="tab-content active">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+            <p style="color: var(--text-sub);" data-i18n="buy_desc">Buy $GANJA instantly from the vending machine. Pay with WFLR.</p>
+            <a href="vending-machine.html" target="_blank" rel="noopener noreferrer" class="btn-mint-style" style="margin:0; padding: 8px 16px; font-size: 0.82rem;">
+              <i class="fa-solid fa-expand"></i> <span data-i18n="buy_fullscreen">Open Fullscreen</span>
+            </a>
+          </div>
+          <div class="gcr-game-frame" style="max-width: 460px; height: 760px; max-height: 85vh; margin: 0 auto 5px;">
+            <iframe src="vending-machine.html" title="GANJA VENDING MACHINE" loading="lazy"></iframe>
+          </div>
+        </div>
+
         <!-- Swap -->
-        <div id="dex-swap" class="tab-content active">
+        <div id="dex-swap" class="tab-content">
           <p style="color: var(--text-sub); margin-bottom: 8px;" data-i18n="dex_swap_desc">
-            $GANJA is available for decentralized trading on BlazeSwap, SparkDEX and SpaceSwap.
+            $GANJA is available for decentralized trading on BlazeSwap, AurixDEX and SpaceSwap.
           </p>
 
           <div class="copy-box" onclick="copyContract('0x9aa42de5ec6f3b3bbf252bf8ac81acb338d888b7', 'copyBtn')">
@@ -1245,7 +1346,7 @@
           </div>
 
           <a href="https://app.blazeswap.xyz/swap/?outputCurrency=0x9aa42de5ec6f3b3bbf252bf8ac81acb338d888b7&tokenList=https://raw.githubusercontent.com/GanjaFlare/ganjaflare-assets/main/ganjaflare-tokenlist.json" target="_blank" class="btn-mint-style"><i class="fa-solid fa-arrow-up-right-from-square"></i> BlazeSwap</a>
-          <a href="https://sparkdex.ai/swap" target="_blank" class="btn-mint-style"><i class="fa-solid fa-arrow-up-right-from-square"></i> SparkDEX</a>
+          <a href="https://www.aurixdex.xyz/token/0x9aa42de5ec6f3b3bbf252bf8ac81acb338d888b7" target="_blank" rel="noopener noreferrer" class="btn-mint-style"><i class="fa-solid fa-arrow-up-right-from-square"></i> AurixDEX</a>
           <a href="https://spaceswap.trade/#trade?chain=14&amp;sell=0x1D80c49BbBCd1C0911346656B529DF9E5c2F783d&amp;buy=0x9aA42de5eC6f3B3BbF252bf8ac81ACB338D888b7" target="_blank" rel="noopener noreferrer" class="btn-mint-style"><i class="fa-solid fa-arrow-up-right-from-square"></i> SpaceSwap</a>
 
           <div class="dex-chart-container">
@@ -1269,16 +1370,6 @@
             <a href="https://app.blazeswap.xyz/pool/" target="_blank" class="btn-mint-style" style="margin-top: 8px;" data-i18n="go_blazeswap_pool">Go to BlazeSwap Pool</a>
           </div>
 
-          <div class="info-card">
-            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-book"></i> SparkDEX Guide</h4>
-            <ul class="step-list">
-              <li data-i18n="spark_step1">Connect wallet under "Earn / Pool" on SparkDEX.</li>
-              <li data-i18n="spark_step2">Select $GANJA token pool.</li>
-              <li data-i18n="spark_step3">Enter desired ratio and execute Deposit!</li>
-            </ul>
-            <a href="https://sparkdex.ai/pools" target="_blank" class="btn-mint-style" style="margin-top: 8px;" data-i18n="go_sparkdex_pool">Go to SparkDEX Pool</a>
-          </div>
-
           <div class="info-card" style="margin-top: 15px;">
             <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-book"></i> SpaceSwap Guide</h4>
             <ul class="step-list">
@@ -1292,7 +1383,7 @@
       </div>
     </section>
 
-    <!-- 3. TOKENOMICS -->
+    <!-- 4. TOKENOMICS -->
     <section id="tokenomics">
       <div class="sec-title"><i class="fa-solid fa-coins"></i> TOKENOMICS</div>
       <div class="hub-card">
@@ -1432,115 +1523,6 @@
           <p data-i18n="disc_sec4_p">
             This site uses Microsoft Clarity for access analytics. You can choose whether to allow cookies at any time from "Cookie settings" in the footer.
           </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. GAME -->
-    <section id="game">
-      <div class="sec-title"><i class="fa-solid fa-gamepad"></i> GAME</div>
-      <div class="hub-card">
-        <div class="tab-container">
-          <button class="tab-btn active" onclick="switchTab('game', 'lotto')"><i class="fa-solid fa-ticket"></i> Lotto</button>
-          <button class="tab-btn" onclick="switchTab('game', 'gcr')"><i class="fa-solid fa-gamepad"></i> GCR</button>
-          <button class="tab-btn" onclick="switchTab('game', 'giveaway')"><i class="fa-solid fa-gift"></i> Giveaway</button>
-        </div>
-
-        <!-- Lotto -->
-        <div id="game-lotto" class="tab-content active">
-          <p style="color: var(--text-sub); margin-bottom: 14px;" data-i18n="lotto_desc">Try your luck for free every day! Daily Lotto Arena.</p>
-
-          <div class="lotto-iframe-container">
-            <iframe src="https://ganjaflare-lotto.vercel.app/" title="GanjaFlare Daily Lotto"></iframe>
-          </div>
-
-          <div class="info-card">
-            <div style="color: #f472b6; font-weight: 800; font-size: 0.95rem; margin-bottom: 12px;" data-i18n="lotto_reset">
-              <i class="fa-solid fa-clock"></i> Resets daily at 12:00 UTC (21:00 JST)!
-            </div>
-
-            <div class="rarity-grid">
-              <div class="rarity-card"><div class="name">Mythic 👑</div><div class="rate">0.5%</div><div class="reward">2,000 $GANJA</div></div>
-              <div class="rarity-card"><div class="name">Legendary 💎</div><div class="rate">3.0%</div><div class="reward">500 $GANJA</div></div>
-              <div class="rarity-card"><div class="name">Epic 🪨</div><div class="rate">10.0%</div><div class="reward">100 $GANJA</div></div>
-              <div class="rarity-card"><div class="name">Rare 🔨</div><div class="rate">20.0%</div><div class="reward">30 $GANJA</div></div>
-              <div class="rarity-card"><div class="name">Common 🥦</div><div class="rate">35.0%</div><div class="reward">10 $GANJA</div></div>
-              <div class="rarity-card"><div class="name">No Luck 🍃</div><div class="rate">31.5%</div><div class="reward">Better luck!</div></div>
-            </div>
-
-            <p style="font-size: 0.82rem; color: var(--emerald-green); margin-top: 12px; font-weight: 700;" data-i18n="lotto_safety">
-              <i class="fa-solid fa-shield-halved"></i> Only requires Google Sign-in and manual wallet address entry. Completely safe to use!
-            </p>
-          </div>
-        </div>
-
-        <!-- GCR -->
-        <div id="game-gcr" class="tab-content">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
-            <p style="color: var(--text-sub);" data-i18n="gcr_subtitle">Official runner action game "GanjaCatRun"!</p>
-            <a href="https://ganjaflare.github.io/GanjaCatRun-Web/" target="_blank" class="btn-mint-style" style="margin:0; padding: 8px 16px; font-size: 0.82rem;">
-              <i class="fa-solid fa-expand"></i> <span data-i18n="gcr_fullscreen">Play Fullscreen</span>
-            </a>
-          </div>
-
-          <div class="gcr-game-frame">
-            <iframe src="https://ganjaflare.github.io/GanjaCatRun-Web/" title="GanjaCatRun Game"></iframe>
-          </div>
-
-          <div class="info-card">
-            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-trophy"></i> <span data-i18n="gcr_rules_title">Rewards & BURN Rules</span></h4>
-            <ul class="step-list">
-              <li data-i18n="gcr_prize_rule"><strong>Prizes 🎁</strong>: Bi-weekly reward of 500 $GANJA each to the highest scorer and the most active player!</li>
-              <li data-i18n="gcr_burn_rule"><strong>Regular BURN 🔥</strong>: Bi-weekly burn of $GANJA equivalent to total cumulative points earned by all players!</li>
-            </ul>
-          </div>
-
-          <div class="info-card">
-            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-gamepad"></i> <span data-i18n="gcr_controls_title">Controls & Key Bindings</span></h4>
-            <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 10px;" data-i18n="gcr_controls_desc">
-              Enter your X account handle or connect your wallet on screen to select mode. Control via on-screen A button or keyboard.
-            </p>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 0.82rem;">
-              <div style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px;">
-                <strong style="color: #f472b6;" data-i18n="ctrl_jump">Jump / Restart</strong><br> Space / Up Arrow (or A Button)
-              </div>
-              <div style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px;">
-                <strong style="color: #f472b6;" data-i18n="ctrl_pause">Pause / Resume</strong><br> Enter Key
-              </div>
-              <div style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px;">
-                <strong style="color: #f472b6;" data-i18n="ctrl_lb">Leaderboard Display</strong><br> M / Backspace Key
-              </div>
-              <div style="background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 8px;">
-                <strong style="color: #f472b6;" data-i18n="ctrl_page">Ranking Page Switch</strong><br> Left / Right Arrow Keys
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Giveaway -->
-        <div id="game-giveaway" class="tab-content">
-          <div class="tron-title">GIVEAWAY</div>
-          <p style="color: var(--text-sub); margin-bottom: 14px;" data-i18n="ga_desc">Giving back to the community! Bi-weekly Giveaway events.</p>
-
-          <div class="info-card">
-            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-clipboard-check"></i> <span data-i18n="ga_how_title">How to Participate</span></h4>
-            <ul class="step-list">
-              <li><strong data-i18n="ga_step1_lbl">Step 1</strong>: <span data-i18n="ga_step1_txt">Follow</span> <a href="https://x.com/GanjaFlare" target="_blank" style="color: var(--emerald-green);">@GanjaFlare</a></li>
-              <li data-i18n="ga_step2_txt"><strong>Step 2</strong>: Post on X including <code>@GanjaFlare</code> with your passionate thoughts or favorite aspects of GanjaFlare / $GANJA! 🌿🔥</li>
-            </ul>
-
-            <a href="https://x.com/intent/tweet?text=@GanjaFlare%20" target="_blank" class="btn-mint-style x-btn" style="margin-top: 12px; width: 100%;">
-              <i class="fa-brands fa-x-twitter"></i> JOIN NOW
-            </a>
-          </div>
-
-          <div class="info-card">
-            <h4 style="color: var(--emerald-green); margin-bottom: 10px;"><i class="fa-solid fa-circle-info"></i> <span data-i18n="ga_rules_title">Rules & Winner Announcement</span></h4>
-            <ul class="step-list">
-              <li data-i18n="ga_rule1">One winner selected approximately every 2 weeks to receive prizes or NFTs!</li>
-              <li data-i18n="ga_rule2">Winners will be contacted directly via Direct Message on X.</li>
-            </ul>
-          </div>
         </div>
       </div>
     </section>
@@ -1913,7 +1895,7 @@
     /* 多言語辞書データ (英語・日本語・中国語) */
     const i18n = {
       en: {
-        nav_home: "HOME", nav_nft: "NFT", nav_game: "GAME", nav_dex: "DEX", nav_tokenomics: "TOKENOMICS", nav_team: "TEAM", nav_donations: "DONATIONS", nav_thanks: "THANKS",
+        nav_home: "HOME", nav_nft: "NFT", nav_game: "GAME", nav_dex: "BUY", nav_tokenomics: "TOKENOMICS", nav_team: "TEAM", nav_donations: "DONATIONS", nav_thanks: "THANKS",
         thanks_intro: "Special thanks to the projects and communities that support GanjaFlare.",
         consent_text: "This site uses Microsoft Clarity (usage analytics, heatmaps and session recordings), which uses cookies. Do you allow this?",
         consent_accept: "Accept", consent_decline: "Decline", consent_settings: "Cookie settings",
@@ -1956,20 +1938,41 @@
         ga_rules_title: "Rules & Winner Announcement",
         ga_rule1: "One winner selected approximately every 2 weeks to receive prizes or NFTs!",
         ga_rule2: "Winners will be contacted directly via Direct Message on X.",
-        dex_swap_desc: "$GANJA is available for decentralized trading on BlazeSwap, SparkDEX and SpaceSwap.",
+        dex_swap_desc: "$GANJA is available for decentralized trading on BlazeSwap, AurixDEX and SpaceSwap.",
         dex_pool_desc: "Provide liquidity ($GANJA / $WFLR) to DEXs to earn trading fee rewards.",
         blaze_step1: "Connect wallet on the BlazeSwap \"Pool\" page.",
         blaze_step2: "Select pair ($GANJA / $WFLR) under \"Add Liquidity\".",
         blaze_step3: "Enter amount, approve token, and click \"Supply\"!",
         go_blazeswap_pool: "Go to BlazeSwap Pool",
-        spark_step1: "Connect wallet under \"Earn / Pool\" on SparkDEX.",
-        spark_step2: "Select $GANJA token pool.",
-        spark_step3: "Enter desired ratio and execute Deposit!",
-        go_sparkdex_pool: "Go to SparkDEX Pool",
         space_step1: "Connect your wallet.",
         space_step2: "Enter the amount you want to deposit.",
         space_step3: "Click \"Add Liquidity\"!",
         go_spaceswap_pool: "Go to SpaceSwap Pool",
+        buy_desc: "Buy $GANJA instantly from the vending machine. Pay with WFLR.",
+        buy_fullscreen: "Open Fullscreen",
+        gc_note: "This game is designed to be played in a wallet's browser. You can also play from your phone's Safari or Chrome using the WalletConnect feature when making purchases, but minor glitches may occur.",
+        gc_subtitle: "GANJA CAT goes wild in GAME CAT! The ultimate time killer!",
+        gc_games_title: "Controls",
+        gc_lbl_ctrl: "Controls",
+        gc_lbl_rank: "Ranking",
+        gc_g1_desc: "The same game as the original GanjaCatRun. Clear it to earn pocket money too!",
+        gc_g1_ctrl: "A or B: Jump<br>Keyboard: Space or ↑ to jump",
+        gc_g2_desc: "Same controls as GANJA CAT RUN 1. A boss is waiting at the goal! Your mission is to defeat the boss, POLICE DOG.",
+        gc_g2_ctrl: "A or B: Jump<br>Keyboard: Space or ↑ to jump",
+        gc_g2_rank: "Number of coins collected",
+        gc_g3_desc: "Mash A, B, or both to charge your power, then trade energy beams and take down your opponent.",
+        gc_g3_ctrl: "Mash A, B, or both<br>Keyboard: Space or ↑",
+        gc_g3_rank: "Mashing speed",
+        gc_g4_desc: "Dodge the bullets POLICE DOG fires at you with good timing. Dodge 5 in a row and you can fire a laser back! Defeat POLICE DOG to win.",
+        gc_g4_ctrl: "A or B: Jump",
+        gc_g4_rank: "Seconds survived",
+        gc_g5_desc: "Press A with good timing to dig down. Reach 100 m first to clear the round.",
+        gc_g5_ctrl: "A: Dig<br>D-pad Up / Down: scroll the camera (check where the enemies are)<br>D-pad Left / Right: bring the camera back to you<br>Keyboard: Space = A button, ↑ / ↓ = move the camera, ← / → = reset the camera",
+        gc_g5_rank: "Number of rounds reached",
+        gc_g6_desc: "Your donations move GANJA CAT forward.",
+        gc_g6_ctrl: "D-pad: select items, adjust the donation amount<br>A: OK (confirm)<br>B: close menus and the map<br>Tap the screen to poke the world.",
+        gc_g6_rank: "Size of your donation",
+        gc_g1_allowance: "<strong>Pocket Money 💰</strong>: Clear the game to receive pocket money too!",
         tok_chain_lbl: "Chain & Symbol", tok_supply_lbl: "Fixed Total Supply",
         tok_contract_lbl: "$GANJA Contract Address", tok_explorer_btn: "View Token on Flare Explorer",
         tok_burn_title: "Permanent Monthly BURN",
@@ -2018,7 +2021,7 @@
         team_cat_desc: "A poisonous cat born in Sector β of the lowest district in the world after the collapse. In August 2025, he fled the settlement but died from severe starvation. He was found by chance by NIKUNINGYOU and radically remodeled into a mechanical doll. In September 2025, after wandering by chance into the open sector \"Flare Network,\" he generated 42,000,000 $GANJA tokens. GanjaCat's driving force is nitro. His goal is to eat the \"pizza\" he glimpsed in a distant memory."
       },
       ja: {
-        nav_home: "ホーム", nav_nft: "NFT", nav_game: "ゲーム", nav_dex: "DEX", nav_tokenomics: "トークノミクス", nav_team: "チーム", nav_donations: "寄付", nav_thanks: "THANKS",
+        nav_home: "ホーム", nav_nft: "NFT", nav_game: "ゲーム", nav_dex: "BUY", nav_tokenomics: "トークノミクス", nav_team: "チーム", nav_donations: "寄付", nav_thanks: "THANKS",
         thanks_intro: "GanjaFlareを支えてくださっているプロジェクト・コミュニティの皆さまに感謝します。",
         consent_text: "当サイトでは、利用状況の分析（ヒートマップ・画面録画）のためにMicrosoft Clarityを使用しており、Cookieが使われます。許可しますか？",
         consent_accept: "許可する", consent_decline: "許可しない", consent_settings: "Cookie設定",
@@ -2061,20 +2064,41 @@
         ga_rules_title: "ルール & 当選連絡",
         ga_rule1: "約2週間に1度、勝者（1名）を決定し賞金やNFTをプレゼント！",
         ga_rule2: "勝者にはXのDM（ダイレクトメッセージ）にて直接ご連絡します。",
-        dex_swap_desc: "$GANJAはBlazeSwap、SparkDEX、SpaceSwap にて分散型トレードが可能です。",
+        dex_swap_desc: "$GANJAはBlazeSwap、AurixDEX、SpaceSwap にて分散型トレードが可能です。",
         dex_pool_desc: "DEXへ流動性（$GANJA / $WFLR など）を提供することで、取引手数料報酬を獲得できます。",
         blaze_step1: "BlazeSwapの「Pool」ページでウォレットを接続します。",
         blaze_step2: "「Add Liquidity」でペア（$GANJA / $WFLR 等）を指定します。",
         blaze_step3: "数量を入力し、Token Approve承認後に「Supply」で完了！",
         go_blazeswap_pool: "BlazeSwap Poolへ",
-        spark_step1: "SparkDEXの「Earn / Pool」でウォレットを接続します。",
-        spark_step2: "$GANJA トークンのプールを選択します。",
-        spark_step3: "希望の割合でDeposit（預け入れ）を実行すれば完了！",
-        go_sparkdex_pool: "SparkDEX Poolへ",
         space_step1: "ウォレットを接続します。",
         space_step2: "預けたい枚数を入力します。",
         space_step3: "「Add Liquidity」を押します！",
         go_spaceswap_pool: "SpaceSwap Poolへ",
+        buy_desc: "自動販売機で、WFLRを使って$GANJAをすぐに購入できます。",
+        buy_fullscreen: "全画面で開く",
+        gc_note: "このゲームはウォレットのブラウザから遊ぶことを想定しています。課金の際にスマホのSafariやChromeからの「ウォレットコネクト機能」でプレイも可能ですが、微細な誤作動が起きる可能性があります。",
+        gc_subtitle: "GANJA CATがGAME CATで大暴れ！究極の暇つぶし！",
+        gc_games_title: "操作",
+        gc_lbl_ctrl: "操作",
+        gc_lbl_rank: "ランキング",
+        gc_g1_desc: "これまでのGCRと同じゲームです。クリアするとおこづかいももらえます！",
+        gc_g1_ctrl: "AかB：ジャンプ<br>キーボード：スペースか↑でジャンプ",
+        gc_g2_desc: "操作はGANJA CAT RUN 1と同じです。ゴールにはボスが待っています！目的はボスのPOLICE DOGを倒すことです。",
+        gc_g2_ctrl: "AかB：ジャンプ<br>キーボード：スペースか↑でジャンプ",
+        gc_g2_rank: "集めたコインの数",
+        gc_g3_desc: "AかB、もしくはその両方を連打してパワーをチャージ。波動を撃ち合って相手を倒します。",
+        gc_g3_ctrl: "AかB、またはその両方を連打<br>キーボード：スペースか↑",
+        gc_g3_rank: "連打の速さ",
+        gc_g4_desc: "POLICE DOGが撃ってくる銃弾を、タイミングよく避けます。5回連続で避けるとレーザーを発射してPOLICE DOGに攻撃できます。POLICE DOGを倒すことが目的です。",
+        gc_g4_ctrl: "AかB：ジャンプ",
+        gc_g4_rank: "生き残った秒数（時間）",
+        gc_g5_desc: "タイミングよくAボタンを押して採掘を進めます。早く100mまで掘り進めたらラウンドクリアです。",
+        gc_g5_ctrl: "A：採掘<br>十字キー上下：カメラ位置を動かして景色をスクロール（敵が今どこにいるかチェックできます）<br>十字キー左右：カメラが自分に戻ります<br>キーボード：スペース＝Aボタン、↑↓＝カメラ位置移動、→←＝カメラ位置リセット",
+        gc_g5_rank: "何ラウンドまで行けたか",
+        gc_g6_desc: "寄付した額で、GANJA CATが進みます。",
+        gc_g6_ctrl: "十字キー：アイテム選択、寄付額調整<br>A：OK（決定）<br>B：メニューやマップを閉じる<br>画面をタップすると世界をつつけます。",
+        gc_g6_rank: "寄付額の大きさ",
+        gc_g1_allowance: "<strong>おこづかい 💰</strong>：ゲームをクリアするとおこづかいがもらえます！",
         tok_chain_lbl: "チェーン & シンボル", tok_supply_lbl: "固定総供給枚数",
         tok_contract_lbl: "$GANJA コントラクトアドレス", tok_explorer_btn: "Flare Explorer でトークン情報を確認",
         tok_burn_title: "毎月恒久 BURN（定期焼却）",
@@ -2123,7 +2147,7 @@
         team_cat_desc: "崩壊後の世界、最下層地区β区画で生まれた毒猫。2025年8月、集落を脱走するも激しい飢餓により死亡。偶然NIKUNINGYOUに拾われ機械人形に魔改造される。2025年9月、偶然迷い込んだ開放地区「FlareNetwork」で42,000,000枚の$GANJAトークンを生成した。GanjaCatの原動力はニトロ。彼の目的は、遠い記憶で見た「ピザ」を食べること。"
       },
       zh: {
-        nav_home: "主页", nav_nft: "NFT", nav_game: "游戏", nav_dex: "DEX", nav_tokenomics: "代币经济学", nav_team: "团队", nav_donations: "捐赠", nav_thanks: "鸣谢",
+        nav_home: "主页", nav_nft: "NFT", nav_game: "游戏", nav_dex: "BUY", nav_tokenomics: "代币经济学", nav_team: "团队", nav_donations: "捐赠", nav_thanks: "鸣谢",
         thanks_intro: "衷心感谢支持 GanjaFlare 的项目与社区。",
         consent_text: "本网站使用 Microsoft Clarity（访问分析、热力图和会话录制），并会使用 Cookie。您是否允许？",
         consent_accept: "允许", consent_decline: "拒绝", consent_settings: "Cookie 设置",
@@ -2166,20 +2190,41 @@
         ga_rules_title: "规则与获奖通知",
         ga_rule1: "大约每2周选出1名获胜者，赠送奖金或NFT！",
         ga_rule2: "获胜者将通过X私信（Direct Message）直接联系。",
-        dex_swap_desc: "$GANJA 可在 BlazeSwap、SparkDEX 及 SpaceSwap 进行去中心化交易。",
+        dex_swap_desc: "$GANJA 可在 BlazeSwap、AurixDEX 及 SpaceSwap 进行去中心化交易。",
         dex_pool_desc: "向 DEX 提供流动性（$GANJA / $WFLR 等）以赚取交易手续费奖励。",
         blaze_step1: "在 BlazeSwap 的“Pool”页面连接钱包。",
         blaze_step2: "在“Add Liquidity”中选择交易对（$GANJA / $WFLR 等）。",
         blaze_step3: "输入数量，授权 Token Approve 后点击“Supply”即可！",
         go_blazeswap_pool: "前往 BlazeSwap Pool",
-        spark_step1: "在 SparkDEX 的“Earn / Pool”连接钱包。",
-        spark_step2: "选择 $GANJA 代币资金池。",
-        spark_step3: "输入期望的比例并执行 Deposit 即可！",
-        go_sparkdex_pool: "前往 SparkDEX Pool",
         space_step1: "连接钱包。",
         space_step2: "输入想要存入的数量。",
         space_step3: "点击“Add Liquidity”！",
         go_spaceswap_pool: "前往 SpaceSwap Pool",
+        buy_desc: "通过自动售货机，使用 WFLR 即可快速购买 $GANJA。",
+        buy_fullscreen: "全屏打开",
+        gc_note: "本游戏建议在钱包的浏览器中游玩。付费时也可以通过手机 Safari 或 Chrome 的“WalletConnect 功能”进行游戏，但可能会出现细微的故障。",
+        gc_subtitle: "GANJA CAT 在 GAME CAT 里大闹一场！终极打发时间神器！",
+        gc_games_title: "操作",
+        gc_lbl_ctrl: "操作",
+        gc_lbl_rank: "排名",
+        gc_g1_desc: "与之前的 GCR 是同一款游戏。通关还能获得零花钱！",
+        gc_g1_ctrl: "A 或 B：跳跃<br>键盘：空格键或 ↑ 跳跃",
+        gc_g2_desc: "操作与 GANJA CAT RUN 1 相同。终点有 Boss 在等着！目标是击败 Boss POLICE DOG。",
+        gc_g2_ctrl: "A 或 B：跳跃<br>键盘：空格键或 ↑ 跳跃",
+        gc_g2_rank: "收集的金币数量",
+        gc_g3_desc: "连打 A、B 或两者一起来蓄力，互相发射波动弹击败对手。",
+        gc_g3_ctrl: "连打 A、B 或两者<br>键盘：空格键或 ↑",
+        gc_g3_rank: "连打速度",
+        gc_g4_desc: "把握时机躲开 POLICE DOG 射来的子弹。连续躲开 5 次后可发射激光攻击 POLICE DOG。目标是击败 POLICE DOG。",
+        gc_g4_ctrl: "A 或 B：跳跃",
+        gc_g4_rank: "存活秒数（时间）",
+        gc_g5_desc: "把握时机按 A 键推进挖掘，最快挖到 100 米即通过本回合。",
+        gc_g5_ctrl: "A：挖掘<br>十字键上下：移动镜头滚动画面（可查看敌人现在的位置）<br>十字键左右：镜头回到自己身上<br>键盘：空格键 = A 键，↑↓ = 移动镜头，←→ = 重置镜头",
+        gc_g5_rank: "到达的回合数",
+        gc_g6_desc: "捐赠的金额会推动 GANJA CAT 前进。",
+        gc_g6_ctrl: "十字键：选择物品、调整捐赠金额<br>A：确定<br>B：关闭菜单和地图<br>点击屏幕可以戳一戳世界。",
+        gc_g6_rank: "捐赠金额大小",
+        gc_g1_allowance: "<strong>零花钱 💰</strong>：通关游戏即可获得零花钱！",
         tok_chain_lbl: "区块链 & 符号", tok_supply_lbl: "固定总供应量",
         tok_contract_lbl: "$GANJA 合约地址", tok_explorer_btn: "在 Flare Explorer 查看代币信息",
         tok_burn_title: "每月永久销毁（定期销毁）",
@@ -2521,33 +2566,6 @@
       var reopen = document.getElementById('consent-reopen');
       if (reopen) reopen.addEventListener('click', show);
       if (!get()) show();
-    })();
-  </script>
-  <script>
-    /* GAME CAT 予告ティザー：同じブラウザタブでは1回だけ。URLに ?teaser を付けると毎回表示（確認用） */
-    (function () {
-      var el = document.getElementById('teaser');
-      var btn = document.getElementById('teaser-close');
-      if (!el || !btn) return;
-      var force = /[?&]teaser(=|&|$)/.test(location.search);
-      var seen = false;
-      try { seen = sessionStorage.getItem('gc_teaser_seen') === '1'; } catch (e) {}
-      if (seen && !force) return;
-      try { sessionStorage.setItem('gc_teaser_seen', '1'); } catch (e) {}
-      var prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      el.classList.add('show');
-      requestAnimationFrame(function () { el.classList.add('play'); });
-      btn.focus();
-      function close() {
-        document.removeEventListener('keydown', onKey);
-        el.classList.add('hide');
-        document.body.style.overflow = prevOverflow;
-        setTimeout(function () { el.style.display = 'none'; }, 400);
-      }
-      function onKey(e) { if (e.key === 'Escape') close(); }
-      btn.addEventListener('click', close);
-      document.addEventListener('keydown', onKey);
     })();
   </script>
 </body>

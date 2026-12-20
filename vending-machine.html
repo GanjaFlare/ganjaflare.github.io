@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>GANJA VENDING MACHINE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    body { 
+      margin: 0; 
+      padding: 0; 
+      background-color: #0f172a;
+      
+      font-family: 'Courier New', Courier, monospace; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      height: 100vh; 
+      height: 100dvh; 
+      user-select: none; 
+      -webkit-user-select: none; 
+      overflow: hidden;
+    }
+    
+    .game-container { display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; }
+    .game-wrapper { width: 340px; height: 680px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1); transform-origin: center center; flex-shrink: 0; }
+    
+    .gameboy-body { width: 100%; height: 100%; background: #cfcfc4; border-radius: 10px 10px 40px 10px; box-shadow: inset -5px -5px 0px #999, inset 5px 5px 0px #fff, 0 20px 40px rgba(0,0,0,0.8); display: flex; flex-direction: column; align-items: center; padding: 25px 15px; box-sizing: border-box; position: relative; }
+    
+    .gb-screen-border { width: 92%; height: 230px; background: #777773; border-radius: 5px 5px 25px 5px; border: 3px solid #555; display: flex; justify-content: center; align-items: center; position: relative; margin-top: 10px; }
+    #gameCanvas { background: #8b956d; border: 4px solid #555; image-rendering: pixelated; }
+    
+    .gb-title { width: 92%; text-align: left; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 21px; font-weight: bold; color: #232323; margin-top: 10px; margin-bottom: 5px; padding-left: 6px; box-sizing: border-box; letter-spacing: -0.3px; }
+
+    .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.98); z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; text-align: center; border-radius: 10px 10px 40px 10px;}
+    
+    .input-wrapper { position: relative; width: 80%; margin-bottom: 8px; display: flex; align-items: center; }
+    .input-at { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #34d399; font-size: 16px; font-weight: bold; pointer-events: none; z-index: 10; }
+    input[type="text"] {
+      width: 100%; padding: 12px 35px; border-radius: 8px; border: 2px solid #10b981;
+      background: #0f172a; color: #fff; font-size: 16px; text-align: left; box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.25);
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    input[type="text"]:focus { outline: none; border-color: #34d399; box-shadow: 0 0 22px rgba(52, 211, 153, 0.45); }
+    .clear-btn { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #ef4444; font-size: 20px; font-weight: bold; cursor: pointer; z-index: 10; }
+
+    .remember-wrapper { width: 80%; text-align: left; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; font-size: 11px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; letter-spacing: 0.2px; color: #d1fae5; }
+    .remember-wrapper label { cursor: pointer; }
+    .remember-wrapper input[type="checkbox"] { accent-color: #34d399; }
+
+    .mode-buttons { display: flex; gap: 10px; width: 80%; flex-direction: column; }
+    .start-btn {
+      border: 2px solid transparent; padding: 14px 20px; font-size: 14px; cursor: pointer;
+      border-radius: 10px; width: 100%; touch-action: manipulation;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: 0.4px;
+      background-color: #0f172a;
+      color: #ffffff;
+      transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+    }
+    .start-btn:active { transform: translateY(2px) scale(0.99); filter: brightness(1.15); }
+
+    .normal-btn {
+      border-color: #3b82f6;
+      background: linear-gradient(135deg, rgba(59,130,246,0.22) 0%, #0f172a 70%);
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.35), inset 0 0 16px rgba(59, 130, 246, 0.08);
+      text-shadow: 0 0 10px rgba(96, 165, 250, 0.8);
+    }
+    .boost-btn {
+      border-color: #ef4444;
+      background: linear-gradient(135deg, rgba(239,68,68,0.22) 0%, #0f172a 70%);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.35), inset 0 0 16px rgba(239, 68, 68, 0.08);
+      text-shadow: 0 0 10px rgba(248, 113, 113, 0.8);
+    }
+    .hell-btn {
+      border-color: #b91c1c;
+      background: linear-gradient(135deg, rgba(185,28,28,0.28) 0%, #0f172a 70%);
+      box-shadow: 0 0 18px rgba(185, 28, 28, 0.45), inset 0 0 16px rgba(185, 28, 28, 0.12);
+      text-shadow: 0 0 10px rgba(248, 113, 113, 0.8);
+    }
+
+    .start-btn.pressed { animation: startPress 0.38s ease-out both; box-shadow: 0 0 30px rgba(96, 165, 250, 0.95), inset 0 0 20px rgba(255, 255, 255, 0.35); }
+    @keyframes startPress {
+      0% { transform: none; filter: brightness(1); }
+      20% { transform: translateY(5px) scale(0.94, 0.9); filter: brightness(1.5); }
+      55% { transform: translateY(-4px) scale(1.06, 1.08); filter: brightness(1.7); }
+      100% { transform: translateY(0) scale(1.02); filter: brightness(1.3); }
+    }
+    /* 🛒 アイテム選択（STARTの下） */
+    .item-area { width: 100%; }
+    .item-head { display: flex; justify-content: space-between; align-items: center; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 1.5px; color: #94a3b8; margin-bottom: 6px; text-align: left; }
+    .item-once { font-size: 9px; letter-spacing: 0.3px; color: #fbbf24; font-weight: 700; text-align: right; }
+    .item-note.err { color: #fca5a5; }
+    .wallet-top { position: absolute; top: 14px; right: 14px; z-index: 20; }
+    .wallet-top-btn { display: flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #6ee7b7, #34d399); color: #052e16; border: 2px solid #052e16; border-radius: 10px; padding: 8px 16px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.5px; cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 0 #065f46, 0 0 14px rgba(52, 211, 153, 0.45); }
+    .wallet-top-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #065f46; }
+    .wallet-top-btn.on { background: #0f172a; color: #e2e8f0; border-color: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.35); }
+    .wallet-top-btn.on::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
+    .wallet-top { width: 156px; }
+    .wallet-top .wallet-top-btn { width: 100%; height: 40px; box-sizing: border-box; justify-content: center; font-size: 13px; padding: 8px 10px; }
+    .x-box { position: absolute; top: 14px; left: 14px; right: 178px; z-index: 20; }   /* 左上：右上のCONNECTと同じ高さの横並び */
+    .x-at { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 15px; pointer-events: none; }
+    #xInput { width: 100%; height: 40px; box-sizing: border-box; padding: 0 30px 0 38px; border: 2px solid #475569; border-radius: 12px; background: #0f172a; color: #ffffff; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 16px; text-align: left; box-shadow: none; }
+    #xInput::placeholder { color: #64748b; font-weight: 700; }
+    #xInput:focus { outline: none; border-color: #e2e8f0; box-shadow: 0 0 12px rgba(226, 232, 240, 0.35); }
+    #xInput.on { border-color: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.35); }
+    .x-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: #ef4444; font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer; display: none; }
+    .wallet-modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 200; background: rgba(2, 6, 23, 0.82); display: flex; justify-content: center; align-items: center; border-radius: 10px 10px 40px 10px; }
+    .wallet-box { width: 78%; box-sizing: border-box; background: #0f172a; border: 2px solid #34d399; border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 0 24px rgba(52, 211, 153, 0.35); }
+    .wallet-box-title { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 1px; color: #6ee7b7; margin-bottom: 4px; }
+    .wallet-item { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 12px; background: #1e293b; color: #ffffff; border: 1px solid #475569; border-radius: 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; text-align: left; touch-action: manipulation; }
+    a.wallet-item { text-decoration: none; }
+    .wallet-item img { width: 26px; height: 26px; border-radius: 6px; flex-shrink: 0; }
+    .wallet-hint { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; line-height: 1.5; color: #94a3b8; margin-top: 8px; }
+    .wallet-addr { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 13px; color: #e2e8f0; margin: 8px 0; word-break: break-all; }
+    .wallet-close { margin-top: 12px; background: transparent; color: #94a3b8; border: 1px solid #475569; padding: 6px 16px; border-radius: 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 12px; cursor: pointer; touch-action: manipulation; }
+    .item-row { display: flex; gap: 6px; }
+    .item-card { flex: 1; position: relative; box-sizing: border-box; border: 1px solid rgba(148, 163, 184, 0.35); padding: 8px 4px 6px; text-align: center; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: border-color 0.15s, box-shadow 0.15s; }
+    .item-card.sel { border-color: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.45), inset 0 0 8px rgba(52, 211, 153, 0.12); }
+    .item-card.sel::after { content: '\2713'; position: absolute; top: 3px; right: 6px; color: #6ee7b7; font-size: 12px; font-weight: 800; }
+    .item-name { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 10px; white-space: nowrap; color: #e2e8f0; }
+    .item-img { width: 56px; height: 56px; image-rendering: pixelated; display: block; margin: 4px auto; }
+    .item-desc { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 9.5px; line-height: 1.3; color: #cbd5e1; min-height: 40px; }
+    .item-price { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 11px; color: #6ee7b7; margin-top: 2px; }
+    #setupOverlay { overflow-y: auto; justify-content: safe center; }
+    /* 🔁 ゲームオーバー後の「アイテム付きでリプレイ」画面：タイトル画面のアイテムとSTARTだけを使い回す */
+    /* ⏳ 読み込み中の表示（スピナー＋文字）。下の画面を触れなくする */
+    .busy-overlay { position: absolute; inset: 0; z-index: 120; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(2, 6, 23, 0.9); font-family: 'Plus Jakarta Sans', sans-serif; text-align: center; padding: 20px; border-radius: 10px 10px 40px 10px; }
+    .busy-spin { width: 34px; height: 34px; border: 4px solid #334155; border-top-color: #34d399; border-radius: 50%; animation: busySpin 0.9s linear infinite; }
+    @keyframes busySpin { to { transform: rotate(360deg); } }
+    .busy-title { color: #e2e8f0; font-weight: 800; font-size: 15px; letter-spacing: 1px; }
+    .busy-sub { color: #94a3b8; font-weight: 700; font-size: 11px; line-height: 1.6; max-width: 240px; white-space: pre-line; }
+    .retry-only { display: none; }
+    #setupOverlay.retry-mode .retry-only { display: block; }
+    #setupOverlay.retry-mode .retry-hide { display: none !important; }
+    .lb-panel { width: 100%; }
+    .lb-title { text-align: center; color: #6ee7b7; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 1.5px; margin-bottom: 6px; text-shadow: 0 0 10px rgba(52, 211, 153, 0.35); }
+    .lb-rows { border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px; padding: 6px 10px; min-height: 90px; box-sizing: border-box; text-align: left; }
+    .lb-row { display: flex; justify-content: space-between; gap: 8px; font-family: 'Courier New', monospace; font-weight: 700; font-size: 11px; line-height: 15px; color: #fff; }
+    .lb-row .v { color: #ffd700; white-space: nowrap; }
+    .lb-empty { text-align: center; color: #94a3b8; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; padding-top: 30px; }
+    .item-note { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 9px; color: #94a3b8; margin-top: 6px; text-align: center; }
+    .dpad { position: absolute; left: 35px; bottom: 180px; width: 80px; height: 80px; cursor: pointer; z-index: 5; }
+    .dpad-axis { position: absolute; background: #2b2b2b; border-radius: 3px; box-shadow: 0 4px 0 #111; }
+    .dpad-h { top: 27px; left: 0; width: 80px; height: 26px; }
+    .dpad-v { top: 0; left: 27px; width: 26px; height: 80px; }
+    
+    /* 🎯 押し損ね防止用：A/Bボタン周辺の親タップエリア */
+    .gb-buttons-area { 
+      position: absolute; 
+      right: 15px; 
+      bottom: 155px; 
+      width: 140px; 
+      height: 120px; 
+      z-index: 5; 
+      cursor: pointer;
+    }
+    .gb-buttons { position: absolute; right: 20px; bottom: 40px; display: flex; gap: 15px; transform: rotate(-25deg); pointer-events: none; }
+    .gb-btn { width: 44px; height: 44px; background: #a32249; border-radius: 50%; box-shadow: 0 4px 0 #5c1126, inset -2px -2px 3px rgba(0,0,0,0.3); display: flex; justify-content: center; align-items: center; color: rgba(255,255,255,0.7); font-size: 14px; font-weight: bold; pointer-events: auto; }
+    .gb-btn:active, .gb-btn.active { transform: translateY(4px); box-shadow: 0 0px 0 #5c1126; }
+
+    .gb-menu { position: absolute; bottom: 110px; left: 50%; transform: translateX(-50%); display: flex; gap: 25px; z-index: 5; }
+    .gb-menu-btn { width: 45px; height: 10px; background: #7b7b77; border-radius: 5px; box-shadow: 0 2px 0 #444; position: relative; cursor: pointer; }
+    .gb-menu-label { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-size: 9px; color: #555; font-weight: bold; font-family: 'Courier New', monospace; }
+
+    .gb-speaker { position: absolute; right: 30px; bottom: 45px; width: 50px; height: 45px; display: flex; gap: 6px; transform: rotate(-28deg); }
+    .gb-speaker-line { width: 4px; height: 100%; background: #9a9a91; border-radius: 2px; box-shadow: inset 1px 1px 0px rgba(0,0,0,0.2); }
+
+    .music-btn {
+      position: absolute;
+      bottom: 25px;
+      left: 25px;
+      background: #0f172a;
+      color: #64748b;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      z-index: 300;
+      box-shadow: none;
+      outline: none;
+      transition: color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+    }
+    .music-btn.is-on {
+      color: #6ee7b7;
+      border-color: #34d399;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.4), inset 0 0 10px rgba(52, 211, 153, 0.1);
+    }
+    .music-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    #statusMessage { position: absolute; color: #333; font-size: 11px; bottom: 20px; font-weight: bold; width: 80%; text-align: center; z-index: 200; pointer-events: none;}
+
+    /* 🌿 タイトル文字：白→エメラルドグリーンのグラデーション + ネオン風の光彩 */
+    .title-glow {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      margin: 0;
+      background: linear-gradient(135deg, #ffffff 0%, #34d399 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 20px rgba(52, 211, 153, 0.3);
+    }
+  
+    html { background: #0f172a; }
+    .vend-col { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; box-sizing: border-box; padding: 56px 0 72px; gap: 12px; }
+    .music-btn.need-tap { animation: tapPulse 1s ease-in-out infinite; }
+    @keyframes tapPulse { 50% { box-shadow: 0 0 16px rgba(52, 211, 153, 0.95); transform: scale(1.07); } }
+    .screen-wrap { position: relative; width: 316px; height: 316px; }
+    .tx-link { position: absolute; left: 3px; right: 3px; bottom: 3px; height: 34px; box-sizing: border-box; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: rgba(6, 9, 17, 0.94); border-top: 1px solid #334155; border-radius: 0 0 9px 9px; text-decoration: none; font-family: 'Courier New', monospace; font-weight: 700; }
+    .tx-link .t1 { font-size: 10px; letter-spacing: 1px; color: #34d399; }
+    .tx-link .t2 { font-size: 10px; color: #93c5fd; text-decoration: underline; }
+    #movieCanvas { width: 316px; height: 316px; display: block; box-sizing: border-box; border: 3px solid #475569; border-radius: 12px; background: #060911; box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.85), 0 0 22px rgba(168, 85, 247, 0.16); touch-action: manipulation; }
+    .sheet { position: absolute; inset: 0; z-index: 350; background: rgba(2, 6, 23, 0.78); display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .25s; border-radius: 10px 10px 40px 10px; overflow: hidden; }
+    .sheet.open { opacity: 1; pointer-events: auto; }
+    .sheet-box { width: 100%; box-sizing: border-box; background: #0f172a; border-top: 2px solid #34d399; border-radius: 18px 18px 40px 10px; padding: 18px 20px 28px; transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .7, .3, 1); box-shadow: 0 -8px 30px rgba(52, 211, 153, 0.25); font-family: 'Plus Jakarta Sans', sans-serif; color: #e2e8f0; }
+    .sheet.open .sheet-box { transform: none; }
+    .sheet-title { font-weight: 800; font-size: 15px; letter-spacing: 1.5px; color: #6ee7b7; text-align: center; margin-bottom: 12px; }
+    #qtyInput { padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 18px; }
+    .pay-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; font-weight: 800; font-size: 12px; letter-spacing: 1px; color: #94a3b8; }
+    .pay-row b { font-family: 'Courier New', monospace; font-size: 20px; color: #fde68a; letter-spacing: 0; }
+    .pay-row.small b { font-size: 14px; color: #cbd5e1; }
+    .sheet-msg { min-height: 16px; margin-top: 6px; font-size: 12px; font-weight: 700; color: #f87171; }
+    .route-note { margin-top: 2px; font-size: 11px; line-height: 1.5; color: #94a3b8; }
+    .demo-note { margin-top: 4px; font-size: 11px; font-weight: 800; color: #fbbf24; }
+    .sheet-actions { display: flex; gap: 10px; margin-top: 12px; }
+    .sheet-actions .start-btn { width: auto; flex: 1; font-size: 13px; padding: 12px 8px; }
+    #sheetOk:disabled { opacity: 0.4; }
+    .notice-list { text-align: left; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; line-height: 1.55; color: #cbd5e1; max-height: 400px; overflow-y: auto; margin: 8px 0 0; padding-left: 16px; -webkit-user-select: text; user-select: text; }
+    .notice-list li { margin-bottom: 7px; }
+    #qtyInput { -webkit-user-select: text; user-select: text; ime-mode: disabled; }
+    .busy-overlay { z-index: 500; }
+    .toast { position: absolute; left: 50%; top: 64px; transform: translate(-50%, -12px); z-index: 400; max-width: 80%; background: #0f172a; color: #e2e8f0; border: 1px solid #34d399; border-radius: 10px; padding: 8px 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <div id="gameWrapper" class="game-wrapper">
+    <div class="gameboy-body">
+      <button id="btnMusicToggle" class="music-btn is-on">🎵 ON</button>
+
+      <div id="busyOverlay" class="busy-overlay">
+        <div class="busy-spin"></div>
+        <div id="busyTitle" class="busy-title">LOADING...</div>
+        <div id="busySub" class="busy-sub">Please wait.</div>
+        <button id="busyOpen" class="start-btn normal-btn" type="button" style="display:none;width:210px;margin-top:8px;">OPEN WALLET APP</button>
+      </div>
+
+      <div id="vendOverlay" class="overlay">
+        <div class="wallet-top"><button id="btnWallet" class="wallet-top-btn" type="button">CONNECT</button></div>
+        <div id="walletModal" class="wallet-modal" style="display: none;">
+          <div class="wallet-box">
+            <div id="walletTitle" class="wallet-box-title">CONNECT WALLET</div>
+            <div id="walletList"></div>
+            <button id="walletClose" class="wallet-close" type="button">CLOSE</button>
+          </div>
+        </div>
+        <div id="noticeModal" class="wallet-modal" style="display: none;">
+          <div class="wallet-box">
+            <div class="wallet-box-title">NOTICE</div>
+            <ul class="notice-list">
+              <li>This machine only sells $GANJA. You can buy here, but you cannot sell.</li>
+              <li>Pay with WFLR only (not FLR). Keep a little FLR in your wallet for network fees.</li>
+              <li>Prices move all the time. The amount shown is an estimate. You never pay more than 1% above it, and the trade is cancelled if the price moves further.</li>
+              <li>The first time, your wallet may ask twice: once to allow WFLR, then once to buy.</li>
+              <li>The swap runs on BlazeSwap's smart contracts. This page never holds your funds.</li>
+              <li>Blockchain transactions cannot be undone. Check the amount before you confirm.</li>
+              <li>Best used inside your wallet app's browser, where confirmations pop up right here. Connecting from Safari or Chrome with WalletConnect also works, but you must switch to your wallet app to confirm, then come back to this page by hand. Minor glitches may occur.</li>
+              <li>If an operation or a trade does not work, you can buy GANJA directly on BlazeSwap with this simple link (recommended): <a href="https://ganjaflare.github.io/blazeswap/" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;word-break:break-all;">https://ganjaflare.github.io/blazeswap/</a> It is a quick link from the GanjaFlare website that jumps straight to BlazeSwap.</li>
+              <li>This is not financial advice. Crypto is risky, so only spend what you can afford to lose.</li>
+            </ul>
+            <button id="noticeClose" class="wallet-close" type="button">CLOSE</button>
+          </div>
+        </div>
+
+        <div class="vend-col">
+          <h1 class="title-glow" style="font-size: 22px; margin-bottom: 5px; white-space: nowrap;">GANJA VENDING MACHINE</h1>
+          <div class="screen-wrap"><canvas id="movieCanvas" width="480" height="480"></canvas><a id="txLink" class="tx-link" target="_blank" rel="noopener noreferrer" href="#"><span class="t1">PURCHASE COMPLETE</span><span class="t2" id="txText"></span></a></div>
+          <div class="mode-buttons">
+            <button id="btnBuy" class="start-btn normal-btn">BUY GANJA</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sheet" class="sheet">
+        <div class="sheet-box">
+          <div class="sheet-title">HOW MANY GANJA?</div>
+          <input id="qtyInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter amount (e.g. 500)">
+          <div class="pay-row"><span>YOU PAY</span><b id="payWflr">&mdash; WFLR</b></div>
+          <div class="pay-row small"><span>YOUR WFLR</span><b id="balWflr">&mdash;</b></div>
+          <div id="sheetMsg" class="sheet-msg"></div>
+          <div id="routeLine" class="route-note">Swaps run on BlazeSwap. Buy only.</div>
+          <div id="maxLine" class="route-note" style="font-weight:700;color:#cbd5e1;">Max you will pay (1% price limit): &mdash;</div>
+          <div class="sheet-actions">
+            <button id="sheetCancel" class="start-btn" style="background:#334155;color:#e2e8f0;box-shadow:0 4px 0 #1e293b;">CANCEL</button>
+            <button id="sheetOk" class="start-btn normal-btn" disabled>INSERT WFLR</button>
+          </div>
+        </div>
+      </div>
+      <div id="toast" class="toast"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+    const canvas = document.getElementById("movieCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const sceneLabel = { textContent: "" }, countLabel = { textContent: "" }, liveDot = { classList: { toggle: function() {} } };
+    const screenFrame = canvas;
+
+    // 3倍座標系 (160 x 160 のドット絵を 480 x 480 にくっきり拡大)
+    const S = 3;
+
+    let elapsedSec = 0;
+    let isPlaying = true;
+    let isSoundOn = true;
+    let lastTs = null;
+    let audioCtx = null;
+
+    // 購入アニメーション状態 ("idle" | "dispense")
+    let vendState = "idle";
+    let vendTimer = 0;
+    const VEND_DURATION = 2.6;
+    let ganjaBoughtCount = 0;
+    let lastAmount = 0;
+    function fmt(n) { return Number(n).toLocaleString("en-US"); }
+
+    let lastHumStep = -1;
+    let smokePuffs = [];
+    let alleyMist = [];
+    let sparkles = [];
+    let droppedTokens = [];
+    let lastSmokeSpawn = 0;
+
+    for (let i = 0; i < 12; i++) {
+      alleyMist.push({
+        x: Math.random() * 160,
+        y: 120 + Math.random() * 20,
+        w: 14 + Math.random() * 18,
+        speed: 4 + Math.random() * 5
+      });
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function() {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type, volume, slideTo) {
+      if (!isSoundOn) return;
+      const ac = ensureAudio();
+      if (!ac || ac.state !== "running") return;   // 止まっている間は鳴らさない（再開時にまとめて鳴るのを防ぐ）
+      try {
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type || "square";
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(volume || 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+
+    function playCoinInsert() {
+      playTone(987.77, 0.06, "square", 0.09);
+      setTimeout(function() { playTone(1318.51, 0.14, "triangle", 0.1); }, 65);
+    }
+
+    function playVendingClunk() {
+      playTone(110, 0.12, "sawtooth", 0.12, 45);
+      setTimeout(function() { playTone(160, 0.1, "square", 0.08, 60); }, 140);
+    }
+
+    function playBoing() {   // GCR2のボタンと同じ「ぴょいん！」
+      if (!isSoundOn) return;
+      const c = ensureAudio(); if (!c) return;
+      if (c.state !== "running") c.resume().catch(function() {});
+      const t = c.currentTime, o = c.createOscillator(), gn = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(260, t);
+      o.frequency.exponentialRampToValueAtTime(1100, t + 0.09);
+      o.frequency.exponentialRampToValueAtTime(700, t + 0.16);
+      o.frequency.exponentialRampToValueAtTime(980, t + 0.26);
+      o.frequency.exponentialRampToValueAtTime(520, t + 0.42);
+      lfo.frequency.value = 28; lg.gain.value = 40; lfo.connect(lg); lg.connect(o.frequency);
+      gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.22, t + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      o.connect(gn); gn.connect(c.destination);
+      o.start(t); o.stop(t + 0.47); lfo.start(t); lfo.stop(t + 0.47);
+    }
+
+    function playGetGanja() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach(function(f, idx) {
+        setTimeout(function() { playTone(f, 0.12, "triangle", 0.1); }, idx * 65);
+      });
+    }
+
+    // ---------------------------------------------------------
+    // ピクセルアート用パーツ（ctx.scale(S, S) 内で描画）
+    // ---------------------------------------------------------
+    function drawGanjaCoin(x, y, scale) {
+      const sc = scale || 1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(sc, sc);
+      ctx.fillStyle = "#ffd700";
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#b8860b";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#10b981";
+      ctx.fillRect(-1, -4, 2, 8);
+      ctx.fillRect(-4, -1, 8, 2);
+      ctx.fillRect(-3, -3, 2, 2);
+      ctx.fillRect(1, -3, 2, 2);
+      ctx.restore();
+    }
+
+    function drawWflrCoin(x, y, scale) {
+      const sc = scale || 1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(sc, sc);
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fdba74";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-2, -3, 4, 1);
+      ctx.fillRect(-2, -3, 1, 6);
+      ctx.fillRect(-2, 0, 3, 1);
+      ctx.restore();
+    }
+
+    function drawLeaf(x, y, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y - 4, 1, 8);
+      ctx.fillRect(x - 3, y, 7, 1);
+      ctx.fillRect(x - 2, y - 2, 2, 2);
+      ctx.fillRect(x + 1, y - 2, 2, 2);
+      ctx.fillRect(x - 2, y + 1, 1, 1);
+      ctx.fillRect(x + 2, y + 1, 1, 1);
+    }
+
+    // 高解像度テキスト描画（480x480ネイティブ座標系でくっきり描く）
+    function drawCrispText(text, x160, y160, fontSpec, color, align) {
+      ctx.save();
+      ctx.font = fontSpec;
+      ctx.fillStyle = color;
+      ctx.textAlign = align || "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, x160 * S, y160 * S);
+      ctx.restore();
+    }
+
+    // ---- 張り紙：ゆらゆら揺れて、うっすら光る。タップすると注意事項 ----
+    function flyerAngle(t) { return Math.sin(t * 4.1) * 0.055 + Math.sin(t * 9.3 + 1) * 0.022; }
+    function drawFlyerPaper(t) {   // ctx は S 倍に拡大済み
+      ctx.save(); ctx.translate(31, 50); ctx.rotate(flyerAngle(t));
+      ctx.fillStyle = "rgba(168, 85, 247, " + (0.14 + 0.1 * Math.sin(t * 5)) + ")"; ctx.fillRect(-18, -3, 36, 32);
+      ctx.fillStyle = "#4338ca"; ctx.fillRect(-15, 0, 30, 25);
+      ctx.fillStyle = "#312e81"; ctx.fillRect(-14, 1, 28, 23);
+      ctx.fillStyle = "#a855f7"; ctx.fillRect(-14, 1, 28, 2);
+      ctx.fillStyle = "#fbbf24"; ctx.fillRect(-3, -3, 6, 4);
+      ctx.fillStyle = "#cbd5e1"; ctx.fillRect(-10, 18, 20, 1); ctx.fillRect(-10, 21, 13, 1);
+      ctx.restore();
+    }
+    function drawFlyerText(t) {
+      ctx.save(); ctx.translate(31 * S, 50 * S); ctx.rotate(flyerAngle(t));
+      drawCrispText("NOTICE", 0, 8.5, "bold 13px 'Courier New', monospace", "#e9d5ff", "center");
+      drawCrispText("TAP", 0, 14, "bold 9px 'Courier New', monospace", "#fbbf24", "center");
+      ctx.restore();
+    }
+
+    function drawAlleyBackground(t, dt, isDispensing) {
+      ctx.save();
+      ctx.scale(S, S);
+
+      // 夜空
+      ctx.fillStyle = "#060911";
+      ctx.fillRect(0, 0, 160, 160);
+
+      // レンガ壁
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(0, 14, 160, 114);
+      ctx.fillStyle = "#1e293b";
+      for (let row = 0; row < 12; row++) {
+        const y = 16 + row * 9;
+        const offset = (row % 2) * 8;
+        for (let col = 0; col < 11; col++) {
+          ctx.fillRect(col * 16 + offset - 6, y, 14, 7);
+        }
+      }
+
+      // 配管パイプ
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(10, 0, 4, 128);
+      ctx.fillRect(14, 24, 26, 3);
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(9, 22, 6, 4);
+
+      drawFlyerPaper(t);   // 張り紙（ヒラヒラ動く）
+
+      // 壁の点滅ネオン看板枠
+      const flicker = (Math.sin(t * 17) > -0.78) ? 1 : 0.35;
+      ctx.globalAlpha = flicker;
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(16, 24, 52, 22);
+      ctx.strokeStyle = "#a855f7";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(16.5, 24.5, 51, 21);
+      ctx.globalAlpha = 1;
+
+      // 地面（濡れたアスファルト）
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, 128, 160, 32);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 130, 160, 14);
+
+      // 濡れた地面へのネオン反射
+      const refAlpha = isDispensing ? 0.34 : 0.16;
+      ctx.fillStyle = "rgba(52, 211, 153, " + refAlpha + ")";
+      ctx.fillRect(80, 131, 60, 6);
+      ctx.fillStyle = "rgba(168, 85, 247, " + (refAlpha * 0.9) + ")";
+      ctx.fillRect(16, 133, 44, 4);
+
+      // 漂う霧
+      ctx.fillStyle = "rgba(148, 163, 184, 0.08)";
+      alleyMist.forEach(function(m) {
+        m.x += m.speed * dt;
+        if (m.x > 165) m.x = -m.w;
+        ctx.fillRect(Math.round(m.x), Math.round(m.y), m.w, 4);
+      });
+
+      ctx.restore();
+
+      // 高解像度テキスト（ネオン看板）
+      ctx.save();
+      ctx.globalAlpha = flicker;
+      drawCrispText("24H OPEN", 42, 31, "bold 15px 'Courier New', monospace", "#e879f9", "center");
+      drawCrispText("WFLR → GANJA", 42, 40, "bold 12px 'Courier New', monospace", "#34d399", "center");
+      ctx.restore();
+      drawFlyerText(t);
+    }
+
+    function drawVendingMachine(t) {
+      const isDispensing = (vendState === "dispense");
+      let shakeX = 0;
+      let shakeY = 0;
+      if (isDispensing && vendTimer < 1.0) {
+        shakeX = Math.round(Math.sin(t * 60) * 1.5);
+        shakeY = Math.round(Math.cos(t * 50) * 1);
+      }
+
+      const vx = 74 + shakeX;
+      const vy = 16 + shakeY;
+
+      ctx.save();
+      ctx.scale(S, S);
+
+      // 自販機の影
+      ctx.fillStyle = "rgba(0,0,0,0.6)";
+      ctx.fillRect(72, 126, 70, 4);
+
+      // 本体外装
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(vx, vy, 68, 112);
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(vx + 2, vy + 2, 64, 108);
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(vx + 62, vy + 2, 4, 108);
+
+      // 上部ヘッダー電飾看板
+      const signFlicker = isDispensing
+        ? (Math.floor(t * 14) % 2 === 0)
+        : (Math.sin(t * 11) > -0.84);
+
+      ctx.fillStyle = "#060b16";
+      ctx.fillRect(vx + 5, vy + 5, 56, 17);
+      ctx.strokeStyle = signFlicker ? "#34d399" : "#065f46";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(vx + 5.5, vy + 5.5, 55, 16);
+
+      if (signFlicker) {
+        drawLeaf(vx + 14, vy + 13.5, "#34d399");
+      }
+
+      // ガラスショーケース
+      ctx.fillStyle = "#09101f";
+      ctx.fillRect(vx + 6, vy + 26, 35, 50);
+      ctx.strokeStyle = "#64748b";
+      ctx.strokeRect(vx + 6.5, vy + 26.5, 34, 49);
+
+      const lightGlow = isDispensing ? 0.35 : 0.14;
+      ctx.fillStyle = "rgba(52, 211, 153, " + lightGlow + ")";
+      ctx.fillRect(vx + 7, vy + 27, 33, 48);
+
+      // 商品棚の仕切り線
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(vx + 7, vy + 42, 33, 2);
+      ctx.fillRect(vx + 7, vy + 58, 33, 2);
+
+      // 上段：GANJAコイン
+      drawGanjaCoin(vx + 16, vy + 35, 0.65);
+      drawGanjaCoin(vx + 31, vy + 35, 0.65);
+
+      // 中段：怪しい光る小袋
+      for (let i = 0; i < 3; i++) {
+        const px = vx + 10 + i * 10;
+        ctx.fillStyle = i === 1 ? "#a855f7" : "#10b981";
+        ctx.fillRect(px, vy + 47, 6, 8);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(px + 1, vy + 48, 2, 2);
+      }
+
+      // 下段：プレミアムGANJA
+      drawGanjaCoin(vx + 16, vy + 66, 0.7);
+      ctx.fillStyle = "#00ffff";
+      ctx.fillRect(vx + 28, vy + 63, 6, 6);
+
+      // ガラスのハイライト
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.fillRect(vx + 9, vy + 29, 2, 38);
+      ctx.fillRect(vx + 13, vy + 29, 1, 22);
+
+      // 右側操作パネル（広めにして文字を読みやすく）
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(vx + 44, vy + 26, 17, 50);
+
+      // 小型CRTディスプレイ
+      ctx.fillStyle = "#052e16";
+      ctx.fillRect(vx + 45, vy + 28, 15, 14);
+
+      // コイン投入口
+      const slotGlow = (isDispensing && vendTimer < 0.6 && Math.floor(t * 14) % 2 === 0);
+      ctx.fillStyle = slotGlow ? "#f97316" : "#475569";
+      ctx.fillRect(vx + 49, vy + 46, 7, 10);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(vx + 52, vy + 48, 1, 6);
+
+      // コイン投入アニメーション（タップ直後にWFLRコインが投入口へ吸い込まれる）
+      if (isDispensing && vendTimer < 0.45) {
+        const p = vendTimer / 0.45;
+        drawWflrCoin(vx + 52, vy + 40 + p * 10, 0.65 * (1 - p * 0.4));
+      }
+
+      // ボタン群
+      ctx.fillStyle = isDispensing ? "#34d399" : "#10b981";
+      ctx.fillRect(vx + 47, vy + 61, 11, 5);
+      ctx.fillStyle = "#a855f7";
+      ctx.fillRect(vx + 47, vy + 68, 11, 5);
+
+      // 下部取り出し口
+      ctx.fillStyle = "#09101f";
+      ctx.fillRect(vx + 8, vy + 82, 46, 20);
+      ctx.strokeStyle = "#475569";
+      ctx.strokeRect(vx + 8.5, vy + 82.5, 45, 19);
+
+      // フラップ板
+      ctx.fillStyle = "#1e293b";
+      if (isDispensing && vendTimer >= 1.25) {
+        ctx.fillRect(vx + 10, vy + 84, 42, 4); // 開く
+      } else {
+        ctx.fillRect(vx + 10, vy + 84, 42, 16);
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(vx + 14, vy + 86, 34, 2);
+      }
+
+      // 自販機の足
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(vx + 4, vy + 112, 8, 2);
+      ctx.fillRect(vx + 54, vy + 112, 8, 2);
+
+      ctx.restore();
+
+      // 高解像度テキスト（自販機ヘッダー＆CRT）
+      if (signFlicker) {
+        drawCrispText("GANJA", vx + 39, vy + 14, "bold 24px 'Courier New', monospace", "#6ee7b7", "center");
+      }
+
+      if (!isDispensing) {
+        drawCrispText("WFLR", vx + 52.5, vy + 32.5, "bold 12px 'Courier New', monospace", "#34d399", "center");
+        drawCrispText("ONLY", vx + 52.5, vy + 38.5, "bold 11px 'Courier New', monospace", "#6ee7b7", "center");
+      } else if (vendTimer < 0.6) {
+        drawCrispText("IN!", vx + 52.5, vy + 35, "bold 14px 'Courier New', monospace", "#fbbf24", "center");
+      } else if (vendTimer < 1.25) {
+        drawCrispText("WAIT", vx + 52.5, vy + 35, "bold 12px 'Courier New', monospace", "#c084fc", "center");
+      } else {
+        drawCrispText("OK!", vx + 52.5, vy + 35, "bold 14px 'Courier New', monospace", "#ffd700", "center");
+      }
+    }
+
+    // ---------------------------------------------------------
+    // ガンジャキャット：横でまったりタバコを吸っているだけ
+    // ---------------------------------------------------------
+    function drawChillingGanjaCat(t) {
+      ctx.save();
+      ctx.scale(S, S);
+
+      const x = 22;
+      const breathe = Math.round(Math.sin(t * 2.2) * 0.6);
+      const y = 100 + breathe;
+
+      const bodyColor = "#87CEEB";
+      const stripeColor = "#4169E1";
+
+      // しっぽ（ゆっくり揺れる）
+      const tailY = y + 4 + Math.round(Math.sin(t * 2.5) * 1.5);
+      ctx.fillStyle = bodyColor;
+      ctx.fillRect(x - 7, tailY, 8, 4);
+      ctx.fillStyle = stripeColor;
+      ctx.fillRect(x - 5, tailY, 3, 4);
+
+      // 胴体
+      ctx.fillStyle = bodyColor;
+      ctx.fillRect(x, y, 28, 19);
+      ctx.fillStyle = stripeColor;
+      ctx.fillRect(x + 5, y, 4, 19);
+      ctx.fillRect(x + 14, y, 4, 19);
+
+      // 頭
+      const hx = x + 18;
+      const hy = y - 14;
+      ctx.fillStyle = bodyColor;
+      ctx.fillRect(hx, hy, 18, 18);
+      ctx.fillStyle = stripeColor;
+      ctx.fillRect(hx + 6, hy, 3, 6);
+      // 耳
+      ctx.fillStyle = bodyColor;
+      ctx.fillRect(hx + 2, hy - 5, 5, 5);
+      ctx.fillRect(hx + 12, hy - 5, 5, 5);
+
+      // まったりしたサイケデリックな瞳（ときどきまばたき）
+      const isBlink = (t % 4.5) > 4.35;
+      function drawEye(ex, ey) {
+        if (isBlink) {
+          ctx.fillStyle = "#4169E1";
+          ctx.fillRect(ex, ey + 3, 6, 1);
+          return;
+        }
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(ex, ey, 6, 6);
+        ctx.fillStyle = "#FF69B4";
+        ctx.fillRect(ex, ey, 3, 2);
+        ctx.fillStyle = "#FFD700";
+        ctx.fillRect(ex + 3, ey, 3, 2);
+        ctx.fillStyle = "#00FFFF";
+        ctx.fillRect(ex + 1, ey + 3, 4, 2);
+        ctx.fillStyle = "#9370DB";
+        ctx.fillRect(ex + 2, ey + 2, 2, 2);
+      }
+      drawEye(hx + 3, hy + 4);
+      drawEye(hx + 11, hy + 4);
+
+      // 口元のジョイント（タバコ）＋ 静かに光る火
+      const jx = hx + 16;
+      const jy = hy + 12;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(jx, jy, 9, 3);
+      ctx.fillStyle = Math.floor(t * 5) % 2 === 0 ? "#ff3b30" : "#ff8c00";
+      ctx.fillRect(jx + 8, jy, 2, 3);
+
+      // 脚（その場でじっと立っている）
+      ctx.fillStyle = bodyColor;
+      const legTop = y + 19, legH = 126 - legTop;   // 足の裏は地面に固定、脚の上端は体の下端にぴったりつなぐ
+      ctx.fillRect(x + 2, legTop, 5, legH);
+      ctx.fillRect(x + 9, legTop, 5, legH);
+      ctx.fillRect(x + 17, legTop, 5, legH);
+      ctx.fillRect(x + 23, legTop, 5, legH);
+
+      ctx.restore();
+
+      return { smokeX: jx + 9, smokeY: jy };
+    }
+
+    function updateAndDrawParticles(dt, catPos) {
+      // タバコの煙
+      if (elapsedSec - lastSmokeSpawn > 0.34) {
+        lastSmokeSpawn = elapsedSec;
+        smokePuffs.push({
+          x: catPos.smokeX,
+          y: catPos.smokeY - 1,
+          vx: 2 + Math.random() * 2.5,
+          vy: -10 - Math.random() * 5,
+          life: 1.0,
+          size: 2
+        });
+      }
+
+      ctx.save();
+      ctx.scale(S, S);
+
+      for (let i = smokePuffs.length - 1; i >= 0; i--) {
+        const p = smokePuffs[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt * 0.7;
+        if (p.life <= 0) {
+          smokePuffs.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = "rgba(226, 232, 240, " + (p.life * 0.5).toFixed(2) + ")";
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+      }
+
+      // 排出されたGANJAトークン（約100枚）が飛び出してくる演出
+      for (let i = droppedTokens.length - 1; i >= 0; i--) {
+        const tk = droppedTokens[i];
+        if (tk.delay > 0) {
+          tk.delay -= dt;
+          continue;
+        }
+        tk.vy += 160 * dt;
+        tk.x += tk.vx * dt;
+        tk.y += tk.vy * dt;
+        tk.life -= dt;
+        if (tk.y > 126) {
+          tk.y = 126;
+          tk.vy = -tk.vy * 0.48;
+          tk.vx *= 0.88;
+        }
+        if (tk.life <= 0 || tk.x < -10 || tk.x > 170) {
+          droppedTokens.splice(i, 1);
+          continue;
+        }
+        drawGanjaCoin(Math.round(tk.x), Math.round(tk.y), tk.scale || 0.7);
+      }
+
+      // キラキラパーティクル
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.y += sp.vy * dt;
+        sp.life -= dt;
+        if (sp.life <= 0) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = sp.color;
+        ctx.fillRect(Math.round(sp.x), Math.round(sp.y), 2, 2);
+      }
+
+      ctx.restore();
+    }
+
+    function drawOverlayHUD(t) {
+      ctx.save();
+      ctx.scale(S, S);
+
+      // 排出完了時のポップアップ枠
+      if (vendState === "dispense" && vendTimer >= 1.25) {
+        const bounce = Math.round(Math.sin(t * 14) * 1.5);
+        ctx.fillStyle = "#065f46";
+        ctx.fillRect(76, 4 + bounce, 64, 13);
+        ctx.strokeStyle = "#ffd700";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(76.5, 4.5 + bounce, 63, 12);
+      }
+
+      // 下部ステータスバー（排出中だけ表示）
+      if (vendState === "dispense") {
+      ctx.fillStyle = "rgba(6, 9, 17, 0.88)";
+      ctx.fillRect(0, 142, 160, 18);
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(0, 142, 160, 1);
+      }
+
+      ctx.restore();
+
+      // 高解像度テキスト（ポップアップ＆下部ステータスバー）
+      if (vendState === "dispense" && vendTimer >= 1.25) {
+        const bounce = Math.round(Math.sin(t * 14) * 1.5);
+        drawCrispText("+" + fmt(lastAmount) + " GANJA!", 108, 10.5 + bounce, "bold 16px 'Courier New', monospace", "#ffd700", "center");
+      }
+
+      let statusTxt = "";
+      let statusCol = "#6ee7b7";
+      if (vendState === "dispense") {
+        if (vendTimer < 0.6) {
+          statusTxt = "INSERTING WFLR...";
+          statusCol = "#fbbf24";
+        } else if (vendTimer < 1.25) {
+          statusTxt = "DISPENSING GANJA TOKEN...";
+          statusCol = "#c084fc";
+        } else {
+          statusTxt = "GOT +" + fmt(lastAmount) + " $GANJA!";
+          statusCol = "#ffd700";
+        }
+      }
+      if (statusTxt) drawCrispText(statusTxt, 80, 151, "bold 18px 'Courier New', monospace", statusCol, "center");
+    }
+
+    function handleAmbientAudio(t) {
+      return;   // BGM（電子音のループ）は、なくした。ページを開いた時に自動で音を出す処理が無いので、移動後に音が止まる問題が起きない
+      const step = Math.floor(t * 1.5);   // テンポ半分（以前は 3.0）
+      if (step !== lastHumStep) {
+        lastHumStep = step;
+        const notes = [110.0, 130.81, 123.47, 98.0];   // もとの音程（スマホのスピーカーでは低すぎて聞こえない）
+        const nf = notes[step % notes.length];
+        playTone(nf * 2, 0.32, "triangle", 0.3);   // 1オクターブ下げた（以前は ×4）。テンポが半分なので、音の長さも倍
+        playTone(nf * 1, 0.32, "square", 0.05);    // 少し硬い音を重ねる
+      }
+    }
+
+    function triggerDispense(n) {
+      lastAmount = n || 0;
+      vendState = "dispense";
+      vendTimer = 0;
+      ganjaBoughtCount++;
+      
+      
+      playCoinInsert();
+
+      setTimeout(function() {
+        if (vendState === "dispense") playVendingClunk();
+      }, 600);
+
+      setTimeout(function() {
+        if (vendState === "dispense") {
+          playGetGanja();
+          // 約100枚のGANJAコインが取り出し口から勢いよく飛び出す！
+          for (let c = 0; c < 100; c++) {
+            droppedTokens.push({
+              x: 92 + Math.random() * 26,
+              y: 104 + Math.random() * 8,
+              vx: -78 + Math.random() * 120,
+              vy: -32 - Math.random() * 68,
+              delay: (c / 100) * 0.42,
+              scale: 0.55 + Math.random() * 0.3,
+              life: 2.2 + Math.random() * 0.8
+            });
+          }
+          for (let i = 0; i < 14; i++) {
+            sparkles.push({
+              x: 105 + (Math.random() - 0.5) * 28,
+              y: 106 + (Math.random() - 0.5) * 16,
+              vy: -14 - Math.random() * 18,
+              life: 0.9,
+              color: Math.random() < 0.5 ? "#34d399" : "#ffd700"
+            });
+          }
+        }
+      }, 1250);
+    }
+
+    function renderFrame(dt) {
+      handleAmbientAudio(elapsedSec);
+
+      if (vendState === "dispense") {
+        vendTimer += dt;
+        if (vendTimer >= VEND_DURATION) {
+          vendState = "idle";
+          vendTimer = 0;
+          
+        }
+      }
+
+      drawAlleyBackground(elapsedSec, dt, vendState === "dispense");
+      drawVendingMachine(elapsedSec);
+      const catPos = drawChillingGanjaCat(elapsedSec);
+      updateAndDrawParticles(dt, catPos);
+      drawOverlayHUD(elapsedSec);
+    }
+
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (isPlaying) {
+        elapsedSec += dt;
+        renderFrame(dt);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+
+
+    // =============== ここから下：GCR2を踏襲した画面まわり ===============
+    function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+    function lsDel(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+    function resizeGame() {
+      const w = document.getElementById("gameWrapper"); if (!w) return;
+      w.style.transform = "translate(-50%, -50%) scale(" + Math.min(window.innerWidth / 340, window.innerHeight / 680) + ")";
+    }
+    window.addEventListener("resize", resizeGame); resizeGame();
+
+    // ---- 音（最初からON。ブラウザが止めていたら、最初の操作で鳴らす）----
+    const musicBtn = document.getElementById("btnMusicToggle");
+    function armAudio() {
+      const evs = ["touchend", "pointerup", "click", "keydown"];
+      const h = function() {
+        const c = ensureAudio(); if (!c) return;
+        if (c.state !== "running") { try { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) {} c.resume().catch(function() {}); }
+        else evs.forEach(function(ev) { window.removeEventListener(ev, h, true); });
+      };
+      evs.forEach(function(ev) { window.addEventListener(ev, h, true); });
+    }
+    armAudio();   // BGMはなし。効果音のために、最初のタップで音を準備する（ページを開いた時には、音の部品を作らない）
+    document.addEventListener("visibilitychange", function() { if (!document.hidden && isSoundOn) { const c = audioCtx; if (c && c.state !== "running") { c.resume().catch(function() {}); armAudio(); } } });
+    function syncMusicBtn() {
+      const blocked = false;   // BGMをなくしたので、「TAP」表示は不要
+      musicBtn.innerText = !isSoundOn ? "🎵 OFF" : (blocked ? "🎵 TAP" : "🎵 ON");
+      musicBtn.classList.toggle("is-on", isSoundOn); musicBtn.classList.toggle("need-tap", !!blocked);
+    }
+    musicBtn.addEventListener("click", function() {
+      isSoundOn = !isSoundOn;
+      if (isSoundOn) { ensureAudio(); armAudio(); }
+      syncMusicBtn(); this.blur();
+    });
+
+    window.addEventListener("pagehide", function() { try { if (audioCtx) { audioCtx.close(); audioCtx = null; } } catch (e) {} });   // ページを離れるとき、音の部品を閉じる
+
+    // ---- 小さな通知 ----
+    const toastEl = document.getElementById("toast"); let toastTimer = null;
+    function toast(msg, ms) { toastEl.textContent = msg; toastEl.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function() { toastEl.classList.remove("show"); }, ms || 2400); }
+
+    // ---- 張り紙（注意事項）----
+    const noticeModal = document.getElementById("noticeModal");
+    canvas.addEventListener("click", function(e) {
+      const r = canvas.getBoundingClientRect();
+      const lx = (e.clientX - r.left) / r.width * 160, ly = (e.clientY - r.top) / r.height * 160;
+      if (lx >= 12 && lx <= 50 && ly >= 46 && ly <= 80) noticeModal.style.display = "flex";
+    });
+    document.getElementById("noticeClose").addEventListener("click", function() { noticeModal.style.display = "none"; });
+
+    // ================= 👛 ウォレット接続（GCR2と同じ方式） =================
+    const WFLR_TOKEN = "0x1D80c49BbBCd1C0911346656B529DF9E5c2F783d";
+    const FLARE_CHAIN = { chainId: "0xe", chainName: "Flare Mainnet", nativeCurrency: { name: "Flare", symbol: "FLR", decimals: 18 }, rpcUrls: ["https://flare-api.flare.network/ext/bc/C/rpc"], blockExplorerUrls: ["https://flare-explorer.flare.network"] };
+    let walletAddress = "", ethProv = null, walletResolve = null;
+    const discovered = [];
+    window.addEventListener("eip6963:announceProvider", function(ev) {
+      const d = ev && ev.detail; if (!d || !d.provider || !d.info) return;
+      if (!discovered.some(function(w) { return w.provider === d.provider; })) discovered.push({ name: d.info.name, icon: d.info.icon, rdns: d.info.rdns || "", provider: d.provider });
+    });
+    function discoverWallets() { try { window.dispatchEvent(new Event("eip6963:requestProvider")); } catch (e) {} }
+    discoverWallets();
+    let busyTimer = null;
+    function walletLink() {   // WalletConnectでつないだウォレットアプリを開くためのリンク
+      try { const r = ethProv && ethProv.session && ethProv.session.peer && ethProv.session.peer.metadata && ethProv.session.peer.metadata.redirect; return r ? (r.native || r.universal || "") : ""; } catch (e) { return ""; }
+    }
+    function showBusy(title, sub, wallet) {
+      const o = document.getElementById("busyOverlay"); if (!o) return;
+      const bo = document.getElementById("busyOpen"); if (bo) bo.style.display = (wallet && ethProv && ethProv.isWalletConnect && walletLink()) ? "block" : "none";
+      document.getElementById("busyTitle").textContent = title || "LOADING..."; document.getElementById("busySub").textContent = sub || "Please wait.";
+      o.style.display = "flex"; clearTimeout(busyTimer); busyTimer = setTimeout(hideBusy, 200000);
+    }
+    function hideBusy() { const o = document.getElementById("busyOverlay"); if (o) o.style.display = "none"; const bo = document.getElementById("busyOpen"); if (bo) bo.style.display = "none"; clearTimeout(busyTimer); busyTimer = null; }
+    function shortAddr(a) { return a ? a.slice(0, 6) + "…" + a.slice(-4) : ""; }
+    function updateWalletUI() { const b = document.getElementById("btnWallet"); b.textContent = walletAddress ? shortAddr(walletAddress) : "CONNECT"; b.classList.toggle("on", !!walletAddress); }
+    function doDisconnect() {
+      if (ethProv && ethProv.isWalletConnect) { try { ethProv.disconnect(); } catch (e) {} }
+      walletAddress = ""; ethProv = null; lsDel("gvWallet"); lsSet("gvWalletOff", "1"); updateWalletUI();
+    }
+    function saveWalletChoice(p) {
+      if (p && p.isWalletConnect) { lsSet("gvWallet", JSON.stringify({ wc: true })); lsDel("gvWalletOff"); return; }
+      let rdns = "", name = ""; discovered.forEach(function(w) { if (w.provider === p) { rdns = w.rdns || ""; name = w.name || ""; } });
+      lsSet("gvWallet", JSON.stringify({ rdns: rdns, name: name, injected: !rdns })); lsDel("gvWalletOff");
+    }
+    function hookProvider(p) {
+      if (!p || !p.on || p.__gvHooked) return; p.__gvHooked = true;
+      if (p.isWalletConnect) p.on("disconnect", function() { walletAddress = ""; ethProv = null; updateWalletUI(); });
+      p.on("accountsChanged", function(a) { walletAddress = (a && a[0]) || ""; if (!walletAddress) ethProv = null; updateWalletUI(); });
+    }
+    function closeWalletModal(connected) {
+      document.getElementById("walletModal").style.display = "none";
+      if (walletResolve) { const r = walletResolve; walletResolve = null; r(!!connected); }
+    }
+    let wcError = "";
+    function renderWalletModal() {
+      const list = document.getElementById("walletList"), title = document.getElementById("walletTitle");
+      list.textContent = "";
+      const add = function(tag, cls, text) { const el = document.createElement(tag); el.className = cls; el.textContent = text; list.appendChild(el); return el; };
+      if (walletAddress) {
+        title.textContent = "WALLET"; add("div", "wallet-addr", walletAddress);
+        add("button", "wallet-item", "Disconnect").addEventListener("click", function() { doDisconnect(); closeWalletModal(false); });
+        return;
+      }
+      title.textContent = "CONNECT WALLET";
+      const wallets = discovered.slice();
+      if (window.ethereum && !wallets.some(function(w) { return w.provider === window.ethereum; })) wallets.push({ name: "Browser Wallet", icon: "", provider: window.ethereum });
+      if (!wallets.length) add("div", "wallet-hint", "No wallet found in this browser. Choose WalletConnect below (Bifrost, MetaMask, etc.), or open this page in your wallet app's browser.");
+      wallets.forEach(function(w) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "wallet-item";
+        if (w.icon) { const im = document.createElement("img"); im.src = w.icon; im.alt = ""; b.appendChild(im); }
+        const sp = document.createElement("span"); sp.textContent = w.name; b.appendChild(sp);
+        b.addEventListener("click", function() { connectWith(w.provider); }); list.appendChild(b);
+      });
+      add("button", "wallet-item", "WalletConnect (Bifrost, MetaMask...)").addEventListener("click", function() { connectWithWC(); });
+      if (!wallets.length && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "")) { const a = add("a", "wallet-item", "Open in MetaMask app"); a.href = "https://metamask.app.link/dapp/" + location.host + location.pathname + location.search; }
+      if (wcError) add("div", "wallet-hint", wcError);
+    }
+    function openWalletModal() { discoverWallets(); renderWalletModal(); document.getElementById("walletModal").style.display = "flex"; }
+    function connectWallet() { return new Promise(function(resolve) { walletResolve = resolve; openWalletModal(); }); }
+    async function ensureFlare(p) {
+      const id = await p.request({ method: "eth_chainId" }); if (id === FLARE_CHAIN.chainId) return;
+      try { await p.request({ method: "wallet_switchEthereumChain", params: [{ chainId: FLARE_CHAIN.chainId }] }); }
+      catch (e) { if (e && (e.code === 4902 || /Unrecognized chain/i.test(e.message || ""))) await p.request({ method: "wallet_addEthereumChain", params: [FLARE_CHAIN] }); else throw e; }
+    }
+    const WC_PROJECT_ID = "824989a895bef4378cf37b0518a22e88";
+    const WC_MODULE_URL = "https://esm.sh/@walletconnect/ethereum-provider@2.26.0";
+    let wcPromise = null;
+    function getWcProvider() {
+      if (wcPromise) return wcPromise;
+      wcPromise = (async function() {
+        const mod = await import(WC_MODULE_URL);
+        const EP = mod.EthereumProvider || (mod.default && (mod.default.EthereumProvider || mod.default));
+        return await EP.init({ projectId: WC_PROJECT_ID, optionalChains: [14], rpcMap: { 14: FLARE_CHAIN.rpcUrls[0] }, showQrModal: true, metadata: { name: "GANJA Vending Machine", description: "GanjaFlare", url: location.origin, icons: [] } });
+      })().catch(function(e) { wcPromise = null; throw e; });
+      return wcPromise;
+    }
+    let wcConnecting = false;
+    async function connectWithWC() {
+      if (wcConnecting) return; wcConnecting = true; wcError = "";
+      try {
+        showBusy("LOADING WALLETCONNECT...", "Please wait a moment.\nDo not tap or go back.");
+        const p = await getWcProvider(); hideBusy();
+        if (!p.session) await p.connect();
+        const a = p.accounts && p.accounts[0]; if (!a) throw new Error("no account");
+        ethProv = p; walletAddress = a; hookProvider(p); updateWalletUI(); saveWalletChoice(p); closeWalletModal(true);
+      } catch (e) {
+        ethProv = null; walletAddress = ""; updateWalletUI(); wcError = "WalletConnect failed or was cancelled. Please try again."; renderWalletModal();
+      } finally { hideBusy(); wcConnecting = false; }
+    }
+    async function connectWith(provider) {
+      try {
+        const acc = await provider.request({ method: "eth_requestAccounts" }); if (!acc || !acc[0]) throw new Error("no account");
+        ethProv = provider; walletAddress = acc[0]; await ensureFlare(provider);
+        hookProvider(provider); updateWalletUI(); saveWalletChoice(provider); closeWalletModal(true);
+      } catch (e) { ethProv = null; walletAddress = ""; updateWalletUI(); wcError = "Wallet connection cancelled."; renderWalletModal(); }
+    }
+    async function tryRestoreWallet() {
+      if (walletAddress) return true;
+      let sv = null; try { sv = JSON.parse(lsGet("gvWallet") || (lsGet("gvWalletOff") ? "null" : (lsGet("gcr2Wallet") || "null"))); } catch (e) {}
+      if (sv && sv.wc) {
+        try { const w = await getWcProvider(); if (!walletAddress && w.session && w.accounts && w.accounts[0]) { ethProv = w; walletAddress = w.accounts[0]; hookProvider(w); updateWalletUI(); return true; } } catch (e) {}
+        return false;
+      }
+      discoverWallets();
+      let p = null;
+      if (sv) { const m = discovered.filter(function(w) { return sv.rdns ? w.rdns === sv.rdns : (sv.name && w.name === sv.name); })[0]; p = m ? m.provider : ((sv.injected && window.ethereum) ? window.ethereum : null); }
+      else if (!lsGet("gvWalletOff") && window.ethereum) p = window.ethereum;
+      if (!p || !p.request) return false;
+      try { const a = await p.request({ method: "eth_accounts" }); if (a && a[0] && !walletAddress) { ethProv = p; walletAddress = a[0]; hookProvider(p); updateWalletUI(); return true; } } catch (e) {}
+      return false;
+    }
+    document.getElementById("busyOpen").addEventListener("click", function() { const l = walletLink(); if (l) window.location.href = l; });   // タップで、ウォレットアプリを開く
+    document.getElementById("btnWallet").addEventListener("click", function() { openWalletModal(); });
+    document.getElementById("walletClose").addEventListener("click", function() { closeWalletModal(false); });
+    [0, 400, 1200, 2500, 4500].forEach(function(ms) { setTimeout(function() { tryRestoreWallet(); }, ms); });
+
+    // ---- 読み取り専用のチェーン問い合わせ（ウォレットに頼らず、直接RPCへ）----
+    const FLARE_RPCS = ["https://flare-api.flare.network/ext/bc/C/rpc", "https://rpc.ankr.com/flare"];
+    async function rpcRead(method, params) {
+      for (let i = 0; i < FLARE_RPCS.length; i++) {
+        try {
+          const r = await fetch(FLARE_RPCS[i], { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: method, params: params }) });
+          const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result;
+        } catch (e) {}
+      }
+      throw new Error("rpc failed");
+    }
+    async function wflrBalance(addr) { return BigInt(await rpcRead("eth_call", [{ to: WFLR_TOKEN, data: "0x70a08231" + addr.toLowerCase().replace("0x", "").padStart(64, "0") }, "latest"]) || "0x0"); }
+    function fmt4(bn) { return (Number(bn / (10n ** 14n)) / 10000).toFixed(4); }
+
+    // ---- 両DEXの見積もり（読み取りだけ。お金は動かない）----
+    // BEGIN QUOTE
+    const GANJA_TOKEN = "0x9aa42de5ec6f3b3bbf252bf8ac81acb338d888b7";
+    const BLAZE_ROUTER = "0xe3A1b355ca63abCBC9589334B5e609583C7BAa06";    // BlazeSwap V2 Router（実機で動作確認済み。SparkDEXは不具合のため使わない）
+    function wordAddr(a) { return a.toLowerCase().replace("0x", "").padStart(64, "0"); }
+    function wordUint(n) { return BigInt(n).toString(16).padStart(64, "0"); }
+    function splitWords(hex) { const h = (hex || "0x").slice(2), out = []; for (let i = 0; i + 64 <= h.length; i += 64) out.push(h.slice(i, i + 64)); return out; }
+    // outBN：買いたいGANJA（最小単位）。必要なWFLRを、BlazeSwapに聞く（読み取りだけ。お金は動かない）
+    async function getQuotes(outBN) {
+      let res = null;
+      try { res = await rpcRead("eth_call", [{ to: BLAZE_ROUTER, data: "0x1f00ca74" + wordUint(outBN) + wordUint(64) + wordUint(2) + wordAddr(WFLR_TOKEN) + wordAddr(GANJA_TOKEN) }, "latest"]); } catch (e) {}
+      let blaze = null;
+      const bw = res ? splitWords(res) : [];
+      if (bw.length >= 4 && Number(BigInt("0x" + bw[1])) === 2 && BigInt("0x" + bw[3]) === BigInt(outBN)) { const v = BigInt("0x" + bw[2]); if (v > 0n) blaze = v; }
+      return { blaze: blaze, best: blaze !== null ? { dex: "BlazeSwap", amountIn: blaze } : null };
+    }
+    // END QUOTE
+
+    // ---- 購入（価格の上限は、見せた金額の+1%）----
+    // BEGIN BUY
+    function maxInOf(v) { return (v * 101n + 99n) / 100n; }
+    function encApprove(spender, amount) { return "0x095ea7b3" + wordAddr(spender) + wordUint(amount); }
+    function encBlazeBuy(out, maxIn, to, deadline) { return "0x8803dbee" + wordUint(out) + wordUint(maxIn) + wordUint(160) + wordAddr(to) + wordUint(deadline) + wordUint(2) + wordAddr(WFLR_TOKEN) + wordAddr(GANJA_TOKEN); }
+    // END BUY
+
+    // ---- 枚数を入れるシート（手入力のみ）----
+    const MAX_QTY = 1000000, DEFAULT_ROUTE = "Swaps run on BlazeSwap. Buy only.";
+    const sheet = document.getElementById("sheet"), qtyInput = document.getElementById("qtyInput"), payEl = document.getElementById("payWflr"), balEl = document.getElementById("balWflr"), msgEl = document.getElementById("sheetMsg"), routeEl = document.getElementById("routeLine"), okBtn = document.getElementById("sheetOk");
+    let qty = 0, balance = null, best = null, quoting = false, quoteErr = "", quoteSeq = 0, quoteTimer = null, refreshTimer = null;
+    function ceil4(bn) { return (Number((bn + 10n ** 14n - 1n) / (10n ** 14n)) / 10000).toFixed(4); }
+    function refreshSheet() {
+      payEl.textContent = best ? "\u2248 " + ceil4(best.amountIn) + " WFLR" : (quoting ? "..." : "\u2014 WFLR");
+      balEl.textContent = balance === null ? "\u2014" : fmt4(balance) + " WFLR";
+      const mx = best ? maxInOf(best.amountIn) : null;
+      document.getElementById("maxLine").textContent = "Max you will pay (1% price limit): " + (mx ? ceil4(mx) + " WFLR" : "\u2014");
+      const short = !!best && balance !== null && mx > balance;
+      msgEl.textContent = short ? "Not enough WFLR (you need up to " + ceil4(mx) + ")." : quoteErr;
+      okBtn.disabled = !qty || !best || short;
+    }
+    async function doQuote() {
+      const my = ++quoteSeq;
+      if (!qty) { best = null; quoteErr = ""; quoting = false; routeEl.textContent = DEFAULT_ROUTE; refreshSheet(); return; }
+      quoting = true; quoteErr = ""; routeEl.textContent = "Checking prices..."; refreshSheet();
+      let r = null; try { r = await getQuotes(BigInt(qty) * 10n ** 18n); } catch (e) {}
+      if (my !== quoteSeq) return;
+      quoting = false; best = r && r.best ? r.best : null;
+      if (!best) { quoteErr = "Could not get a price. Try a smaller amount, or try again in a moment."; routeEl.textContent = DEFAULT_ROUTE; }
+      else {
+        routeEl.textContent = "Price from BlazeSwap.";
+      }
+      refreshSheet();
+    }
+    function openSheet() {
+      if (vendState === "dispense") return;
+      if (!walletAddress) { toast("Connect your wallet first"); connectWallet().then(function(ok) { if (ok) openSheet(); }); return; }
+      qtyInput.value = ""; qty = 0; balance = null; best = null; quoteErr = ""; routeEl.textContent = DEFAULT_ROUTE; refreshSheet();
+      sheet.classList.add("open");
+      if (window.matchMedia && window.matchMedia("(pointer: fine)").matches) setTimeout(function() { try { qtyInput.focus({ preventScroll: true }); } catch (e) {} }, 320);
+      wflrBalance(walletAddress).then(function(b) { balance = b; refreshSheet(); }).catch(function() { balEl.textContent = "?"; });
+      clearInterval(refreshTimer); refreshTimer = setInterval(function() { if (qty && !quoting) doQuote(); }, 15000);
+    }
+    function closeSheet() { sheet.classList.remove("open"); qtyInput.blur(); clearInterval(refreshTimer); clearTimeout(quoteTimer); quoteSeq++; }
+    let qtyComposing = false;
+    function onQtyInput() {
+      const raw = qtyInput.value.replace(/[\uFF10-\uFF19]/g, function(c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });   // 全角の数字も受け付ける
+      const s = raw.replace(/\D/g, "").replace(/^0+/, "").slice(0, 7);
+      qtyInput.value = s ? Number(s).toLocaleString("en-US") : "";
+      const n = Number(s); qty = (n >= 1 && n <= MAX_QTY) ? n : 0;
+      best = null; quoteErr = ""; refreshSheet();
+      clearTimeout(quoteTimer); quoteTimer = setTimeout(doQuote, 450);
+    }
+    qtyInput.addEventListener("compositionstart", function() { qtyComposing = true; });   // 日本語入力の変換中は、確定するまで触らない
+    qtyInput.addEventListener("compositionend", function() { qtyComposing = false; onQtyInput(); });
+    qtyInput.addEventListener("input", function(e) { if (qtyComposing || e.isComposing) return; onQtyInput(); });
+
+    // ---- 買う（許可 → 試運転 → 購入 → 確認）----
+    class UserMsg extends Error {}
+    function sleep(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+    function errText(e) {
+      const m = ((e && e.message) || "").toLowerCase();
+      if (e && (e.code === 4001 || e.code === "ACTION_REJECTED")) return "Cancelled in your wallet.";
+      if (m.indexOf("reject") >= 0 || m.indexOf("denied") >= 0 || m.indexOf("cancel") >= 0) return "Cancelled in your wallet.";
+      return "Something went wrong. Nothing was bought. Please try again.";
+    }
+    async function waitTx(hash, ms) {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        let rc = null; try { rc = await rpcRead("eth_getTransactionReceipt", [hash]); } catch (e) {}
+        if (rc) return rc;
+        await sleep(2000);
+      }
+      return null;
+    }
+    const EXPLORER_TX = "https://flare-explorer.flare.network/tx/";
+    function prov0() { return ethProv || {}; }
+    let buying = false, lastTx = "";
+    const txEl = document.getElementById("txLink");
+    setInterval(function() { txEl.style.display = (lastTx && vendState !== "dispense") ? "flex" : "none"; }, 250);   // コインの演出が終わったら、リンクを出す
+    function showTxLink(hash) { lastTx = hash; txEl.href = EXPLORER_TX + hash; document.getElementById("txText").textContent = "TX " + hash.slice(0, 8) + "..." + hash.slice(-6) + "  (VIEW)"; }
+    async function buyNow() {
+      if (buying || !qty || !best) return;
+      if (!walletAddress || !ethProv) { toast("Connect your wallet first"); return; }
+      buying = true; lastTx = "";
+      const wcNote = prov0().isWalletConnect ? "\n\nOpen your wallet app, confirm,\nthen come back to this page." : "";
+      const wcNote2 = prov0().isWalletConnect ? "\n\nOpen your wallet app AGAIN for this\nsecond confirmation, then come back." : "";
+      const n = qty, maxIn = maxInOf(best.amountIn), outBN = BigInt(n) * 10n ** 18n, owner = walletAddress, prov = ethProv;
+      try {
+        showBusy("CHECKING PRICE...", "One moment.");
+        try { const id = await prov.request({ method: "eth_chainId" }); if (parseInt(id, 16) !== 14) await ensureFlare(prov); } catch (e) { throw new UserMsg("Please switch your wallet to the Flare network."); }
+        const r = await getQuotes(outBN);   // 直前にもう一度、価格を確認
+        if (!r.best || r.best.amountIn > maxIn) throw new UserMsg("The price moved. Please check the new price and try again.");
+        const route = r.best, spender = BLAZE_ROUTER;
+        if ((await wflrBalance(owner)) < maxIn) throw new UserMsg("Not enough WFLR.");
+        const al = BigInt((await rpcRead("eth_call", [{ to: WFLR_TOKEN, data: "0xdd62ed3e" + wordAddr(owner) + wordAddr(spender) }, "latest"])) || "0x0");
+        const needApprove = al < maxIn;
+        if (needApprove) {   // 許可は、必要な金額ぶんだけ（無制限にはしない）
+          showBusy("STEP 1/2: ALLOW WFLR", "Confirm in your wallet.\nThis lets " + route.dex + " use up to " + ceil4(maxIn) + " WFLR." + wcNote, true);
+          const h1 = await prov.request({ method: "eth_sendTransaction", params: [{ from: owner, to: WFLR_TOKEN, data: encApprove(spender, maxIn), value: "0x0" }] });
+          showBusy("CONFIRMING...", "Waiting for the blockchain.\nPlease do not close this page.");
+          const rc1 = await waitTx(h1, 120000);
+          if (!rc1) throw new UserMsg("The approval is taking too long. Check your wallet, then try again.");
+          if (rc1.status !== "0x1") throw new UserMsg("The approval failed. Nothing was bought.");
+        }
+        const deadline = Math.floor(Date.now() / 1000) + 600;
+        const data = encBlazeBuy(outBN, maxIn, owner, deadline);
+        let sim = false;   // 署名を求める前に試運転。失敗するなら、ここで止める
+        for (let i = 0; i < 4 && !sim; i++) { try { await rpcRead("eth_call", [{ from: owner, to: spender, data: data, value: "0x0" }, "latest"]); sim = true; } catch (e) { await sleep(2000); } }
+        if (!sim) throw new UserMsg("This purchase would fail right now (the price moved or liquidity is low). Nothing was charged.");
+        showBusy(needApprove ? "STEP 2/2: BUY GANJA" : "BUY GANJA", "Confirm in your wallet.\nBuying " + fmt(n) + " GANJA via " + route.dex + "." + (needApprove ? wcNote2 : wcNote), true);
+        const h2 = await prov.request({ method: "eth_sendTransaction", params: [{ from: owner, to: spender, data: data, value: "0x0" }] });
+        showBusy("CONFIRMING...", "Waiting for the blockchain.\nPlease do not close this page.");
+        const rc2 = await waitTx(h2, 180000);
+        if (!rc2) throw new UserMsg("Still waiting for confirmation. Check your wallet (" + h2.slice(0, 10) + "...) before trying again.");
+        if (rc2.status !== "0x1") throw new UserMsg("The purchase failed on the blockchain. No GANJA was bought.");
+        hideBusy(); closeSheet(); showTxLink(h2); triggerDispense(n);   // 成功：コインがジャラジャラ出る。演出のあと、完了のリンクを出す
+      } catch (e) { hideBusy(); toast(e instanceof UserMsg ? e.message : errText(e), 5000); }
+      finally { buying = false; }
+    }
+    document.getElementById("sheetCancel").addEventListener("click", closeSheet);
+    sheet.addEventListener("click", function(e) { if (e.target === sheet) closeSheet(); });
+    okBtn.addEventListener("click", buyNow);
+    document.getElementById("btnBuy").addEventListener("click", function() {
+      playBoing();
+      this.classList.remove("pressed"); void this.offsetWidth; this.classList.add("pressed");   // 押した演出（GCR2と同じ）
+      openSheet();
+    });
+
+    window.addEventListener("load", function() {
+      renderFrame(0);
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>
